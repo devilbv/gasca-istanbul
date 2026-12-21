@@ -81,7 +81,7 @@ Restaurare dintr-un backup:
 
 ```bash
 cd /tmp && tar -xzf /opt/backups/gasca-istanbul/istanbul-DATA.tar.gz
-docker cp /tmp/data/. gasca-istanbul:/data/ && docker restart gasca-istanbul
+docker cp /tmp/data/. gasca-istanbul:/data/ && docker exec -u root gasca-istanbul chown -R node:node /data && docker restart gasca-istanbul
 ```
 
 Oprire actualizare automată: `rm /etc/cron.d/gasca-istanbul` (oprește și backupul).
