@@ -1,0 +1,28 @@
+services:
+  gasca-istanbul:
+    build: .
+    container_name: gasca-istanbul
+    restart: unless-stopped
+    environment:
+      - GROUP_CODE=${GROUP_CODE:-}
+      - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-}
+    volumes:
+      - gasca-data:/data
+    networks:
+      - traefik
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=${TRAEFIK_NETWORK}
+      - traefik.http.routers.gasca-istanbul.rule=Host(`${DOMAIN}`)
+      - traefik.http.routers.gasca-istanbul.entrypoints=web,websecure
+      - traefik.http.routers.gasca-istanbul.tls=true
+      - traefik.http.routers.gasca-istanbul.tls.certresolver=${CERT_RESOLVER}
+      - traefik.http.services.gasca-istanbul.loadbalancer.server.port=3000
+
+volumes:
+  gasca-data:
+
+networks:
+  traefik:
+    external: true
+    name: ${TRAEFIK_NETWORK}

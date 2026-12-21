@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gașca la Istanbul</title>
+<meta name="theme-color" content="#0e2565">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="description" content="Aplicație de grup pentru o excursie cu mașinile la Istanbul: cheltuieli comune împărțite automat cu calcul cine cui datorează, echipajele mașinilor cu checklist de acte pentru drum, program pe zile, locuri salvate cu link în hartă, fraze în turcă și informații utile. Seamănă cu Splitwise plus un ghid de călătorie, în albastru de Iznik cu turcoaz și roșu.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f6fb,#0b1330);--card:light-dark(#ffffff,#14204a);--ink:light-dark(#0e1a3d,#eef2ff);--mute:light-dark(#56618a,#a9b4dc);--line:light-dark(#dde3f2,#26346a);--blue:#1d3fa6;--deep:#0e2565;--tq:#14a39a;--red:#d8322f;--pos:light-dark(#0b8a5f,#4fd1a0);--neg:light-dark(#c42a27,#ff7b78)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.08;margin:0}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+input,select,textarea{background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
+button{min-height:44px;border:0;border-radius:10px;padding:10px 16px;cursor:pointer;font-weight:500}
+:focus-visible{outline:3px solid var(--tq);outline-offset:2px}
+.btn{background:var(--blue);color:#fff}.btn.alt{background:transparent;color:var(--ink);border:1.5px solid var(--line)}.btn.red{background:var(--red)}
+.x{background:transparent;color:var(--mute);min-width:44px;padding:0;font-size:20px}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.grid{display:grid;gap:10px}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.mute{color:var(--mute);font-size:14px}
+label{display:block;font-size:14px;color:var(--mute);margin-bottom:4px}
+.chip{display:inline-flex;align-items:center;min-height:36px;padding:6px 12px;border-radius:99px;border:1.5px solid var(--line);background:var(--card);font-size:14px;cursor:pointer}
+.chip.on{background:var(--tq);border-color:var(--tq);color:#fff}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script src="config.js"></script>
+</head>
+<body>
+
+<style>
+header{background:var(--deep);color:#fff;position:relative;overflow:hidden}
+header .wrap{position:relative;z-index:1;padding-top:22px;padding-bottom:0}
+header h1{font-size:clamp(32px,7vw,52px);font-weight:800}
+header p{margin:6px 0 0;color:#c8d3ff}
+.sky{display:block;width:100%;height:110px;margin-top:8px}
+.me{display:flex;gap:8px;align-items:center;margin-top:14px;flex-wrap:wrap}
+.me select{width:auto;background:#1b3584;color:#fff;border-color:#3552b0}
+.cd{display:inline-block;background:var(--red);color:#fff;border-radius:99px;padding:4px 12px;font-weight:700;font-size:14px}
+nav{position:sticky;top:0;z-index:5;background:var(--blue);overflow-x:auto;scroll-snap-type:x mandatory}
+nav .wrap{display:flex;gap:4px;padding-top:6px;padding-bottom:6px}
+nav a{flex:none;color:#dbe3ff;text-decoration:none;padding:10px 14px;border-radius:10px;font-weight:500;scroll-snap-align:start}
+nav a.on{background:#fff;color:var(--blue)}
+#banner{display:none;background:var(--red);color:#fff;padding:10px 16px;font-size:14px}
+</style>
+<header>
+  <div class="wrap">
+    <h1 id="tName">Gașca la Istanbul</h1>
+    <p id="tDates">13 oameni · cu mașinile</p>
+    <div class="me"><span>Eu sunt</span><select id="meSel" aria-label="Cine ești"></select><span id="cd" class="cd" hidden></span></div>
+  </div>
+  <svg class="sky" viewBox="0 0 1200 110" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <g fill="#14a39a" opacity=".35"><circle cx="980" cy="30" r="16"/></g>
+    <g fill="#1d3fa6">
+      <rect x="0" y="88" width="1200" height="22"/>
+      <rect x="140" y="20" width="7" height="70"/><path d="M140 20l3.5-14 3.5 14z"/>
+      <rect x="380" y="14" width="7" height="76"/><path d="M380 14l3.5-14 3.5 14z"/>
+      <path d="M170 90v-26a95 60 0 0 1 190 0v26z"/><path d="M215 64a50 34 0 0 1 100 0z"/>
+      <rect x="262" y="22" width="6" height="12"/>
+      <path d="M560 90v-20a60 40 0 0 1 120 0v20z"/><rect x="540" y="30" width="6" height="60"/><path d="M540 30l3-12 3 12z"/><rect x="694" y="30" width="6" height="60"/><path d="M694 30l3-12 3 12z"/>
+      <rect x="820" y="40" width="34" height="50"/><path d="M816 40l21-30 21 30z"/>
+    </g>
+    <path d="M0 98c60-6 120 6 180 0s120-6 180 0 120 6 180 0 120-6 180 0 120 6 180 0 120-6 180 0 120 6 120 0v12H0z" fill="#14a39a"/>
+  </svg>
+</header>
+<nav><div class="wrap" id="tabs"></div></nav>
+<div id="banner"></div>
+
+<style>
+main{padding:20px 0 60px}
+section.v{display:none}section.v.on{display:block}
+.big{font-size:clamp(28px,6vw,40px);font-weight:800}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.kpis .card b{display:block;font-size:26px}
+.two{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:820px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.bal{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 6.5em;gap:8px;align-items:center;padding:5px 0;font-size:15px}
+.bar{height:14px;position:relative;background:var(--line);border-radius:7px}
+.bar i{position:absolute;top:0;bottom:0;border-radius:7px}
+.amt{text-align:end;font-variant-numeric:tabular-nums;font-weight:500}
+.p{color:var(--pos)}.n{color:var(--neg)}
+.settle{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.settle:last-child{border:0}
+.item{display:flex;gap:10px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border:0}
+.item .t{flex:1}
+.item .v2{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+h2{font-size:24px;margin-bottom:10px}h3{font-size:18px;margin-bottom:8px}
+.sec+.sec{margin-top:16px}
+</style>
+<main class="wrap">
+
+<section class="v" id="v-bani">
+  <div class="kpis">
+    <div class="card"><span class="mute">Cheltuit în total</span><b id="kTot">0 lei</b></div>
+    <div class="card"><span class="mute">Media pe adult</span><b id="kAvg">0 lei</b></div>
+    <div class="card"><span class="mute">Soldul familiei mele</span><b id="kMe">—</b></div>
+  </div>
+  <div class="two">
+    <div>
+      <div class="card sec">
+        <h2>Adaugă o cheltuială</h2>
+        <form id="fExp" class="grid">
+          <div><label for="eDesc">Ce s-a plătit</label><input id="eDesc" required placeholder="Cină în Kadıköy, benzină, bilete…"></div>
+          <div class="row">
+            <div style="flex:2"><label for="eAmt">Suma</label><input id="eAmt" type="number" inputmode="decimal" step="0.01" min="0" required></div>
+            <div style="flex:1"><label for="eCur">Moneda</label><select id="eCur"><option>TRY</option><option>RON</option><option>EUR</option></select></div>
+          </div>
+          <div><label for="ePay">A plătit</label><select id="ePay"></select></div>
+          <div>
+            <label>Se împarte între</label>
+            <div class="row" id="eQuick" style="margin-bottom:8px"></div>
+            <div class="row" id="eSplit"></div>
+          </div>
+          <button class="btn" type="submit">Adaugă</button>
+        </form>
+      </div>
+      <div class="card sec"><h2>Cine cui dă</h2><div id="settle"></div></div>
+    </div>
+    <div>
+      <div class="card sec"><h2>Solduri pe familie</h2><p class="mute" style="margin-top:0">Verde = familia primește bani, roșu = are de dat. Totul convertit în lei.</p><div id="bals"></div></div>
+      <div class="card sec"><h2>Istoric</h2><div id="expList"></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="v" id="v-masini">
+  <style>.cars{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}.car h3{display:flex;justify-content:space-between;gap:8px}.plate{display:inline-block;border:2px solid var(--ink);border-radius:6px;padding:1px 8px;font-weight:700;letter-spacing:.04em;font-size:14px}.chk{display:flex;gap:10px;align-items:center;padding:6px 0;font-size:15px;cursor:pointer}.chk input{width:22px;height:22px;min-height:0;flex:none;accent-color:var(--tq)}.prog{height:8px;background:var(--line);border-radius:4px;margin:8px 0}.prog i{display:block;height:100%;background:var(--tq);border-radius:4px}</style>
+  <h2>Echipajele</h2>
+  <p class="mute" style="margin-top:0">Fiecare mașină își bifează actele. Checklistul se vede la toți, ca să știe toată lumea cine e gata de plecare.</p>
+  <div class="cars" id="cars"></div>
+  <div class="card sec" style="margin-top:16px">
+    <h3>Adaugă o mașină</h3>
+    <form id="fCar" class="grid">
+      <div class="row">
+        <div style="flex:1 1 180px"><label for="cDrv">Șofer</label><select id="cDrv"></select></div>
+        <div style="flex:1 1 140px"><label for="cPlate">Număr</label><input id="cPlate" placeholder="B 123 ABC"></div>
+        <div style="flex:1 1 160px"><label for="cPhone">Telefon șofer</label><input id="cPhone" type="tel" placeholder="07…"></div>
+      </div>
+      <div><label>Pasageri</label><div class="row" id="cPass"></div></div>
+      <button class="btn" type="submit">Adaugă mașina</button>
+    </form>
+  </div>
+  <div class="card sec">
+    <h3>Pe drum</h3>
+    <div id="road"></div>
+  </div>
+</section>
+
+<section class="v" id="v-program">
+  <h2>Program pe zile</h2>
+  <div id="plan"></div>
+  <div class="card sec" style="margin-top:16px">
+    <h3>Adaugă în program</h3>
+    <form id="fPlan" class="grid">
+      <div class="row">
+        <div style="flex:1 1 150px"><label for="pDate">Ziua</label><input id="pDate" type="date" required></div>
+        <div style="flex:1 1 110px"><label for="pTime">Ora</label><input id="pTime" type="time"></div>
+      </div>
+      <div><label for="pTitle">Ce facem</label><input id="pTitle" required placeholder="Croazieră pe Bosfor de la Eminönü"></div>
+      <div><label for="pNote">Detalii (punct de întâlnire, bilete)</label><input id="pNote"></div>
+      <button class="btn" type="submit">Adaugă</button>
+    </form>
+  </div>
+</section>
+
+<section class="v" id="v-locuri">
+  <style>.cat{font-size:12px;font-weight:700;color:#fff;background:var(--tq);border-radius:6px;padding:2px 8px;margin-inline-end:6px}.maps{white-space:nowrap;color:var(--blue);font-weight:500}:root[data-theme=dark] .maps{color:#8fb0ff}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .maps{color:#8fb0ff}}</style>
+  <h2>Locuri salvate</h2>
+  <div class="row" id="catF" style="margin-bottom:12px"></div>
+  <div class="card" id="places"></div>
+  <div class="card sec" style="margin-top:16px">
+    <h3>Adaugă un loc</h3>
+    <form id="fPlace" class="grid">
+      <div class="row">
+        <div style="flex:2 1 200px"><label for="lName">Nume</label><input id="lName" required placeholder="Çiya Sofrası"></div>
+        <div style="flex:1 1 140px"><label for="lCat">Tip</label><select id="lCat"><option>Mâncare</option><option>De văzut</option><option>Cumpărături</option><option>Seara</option><option>Parcare</option><option>Altele</option></select></div>
+      </div>
+      <div><label for="lNote">Notă</label><input id="lNote" placeholder="Recomandat de Andrei, rezervare pentru 13"></div>
+      <button class="btn" type="submit">Salvează</button>
+    </form>
+  </div>
+</section>
+
+<section class="v" id="v-fraze">
+  <style>.ph{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:12px 0;border-bottom:1px solid var(--line)}.ph:last-child{border:0}.ph b{font-size:19px}.ph .pr{color:var(--tq);font-size:14px}.ph .ro{grid-column:1;color:var(--mute);font-size:14px}.ph button{grid-row:1/4;grid-column:2;align-self:center}</style>
+  <h2>Fraze în turcă</h2>
+  <p class="mute" style="margin-top:0">Ş se citește ș, ç se citește ce/ci, c se citește ge/gi, ı se citește î.</p>
+  <input id="phQ" placeholder="Caută: nota, benzină, toaletă…" aria-label="Caută o frază" style="margin-bottom:12px">
+  <div class="card" id="phr"></div>
+</section>
+
+<section class="v" id="v-info">
+  <style>.taxi{background:var(--deep);color:#fff;border-radius:16px;padding:20px}.taxi .addr{font-size:clamp(22px,5vw,32px);font-weight:700;line-height:1.2;margin:8px 0}.sos{display:flex;align-items:center;gap:16px}.sos b{font-size:48px;color:var(--red);line-height:1}.tips li{margin:8px 0}</style>
+  <div class="taxi sec"><span style="color:#c8d3ff">Arată-i taximetristului</span><div class="addr" id="hAddr">Completează adresa hotelului în Setări</div><div id="hName" style="color:#c8d3ff"></div></div>
+  <div class="two sec">
+    <div class="card"><div class="sos"><b>112</b><div>Numărul unic de urgență în Turcia: poliție, ambulanță, pompieri.</div></div></div>
+    <div class="card"><h3>Istanbulkart</h3><p style="margin:0">Card reîncărcabil pentru metrou, tramvai, feribot și autobuz. Se cumpără și se încarcă din automatele de la stații. Un card poate plăti pentru mai mulți, îl atingi de mai multe ori la turnichet.</p></div>
+  </div>
+  <div class="card sec"><h3>De știut</h3><ul class="tips" id="tips"></ul></div>
+</section>
+
+<section class="v" id="v-setari">
+  <h2>Setări excursie</h2>
+  <p class="mute" style="margin-top:0">Ce schimbi aici se vede la toată gașca.</p>
+  <form id="fSet" class="grid">
+    <div class="card grid">
+      <div><label for="sName">Numele excursiei</label><input id="sName"></div>
+      <div class="row">
+        <div style="flex:1 1 150px"><label for="sStart">Plecare</label><input id="sStart" type="date"></div>
+        <div style="flex:1 1 150px"><label for="sEnd">Întoarcere</label><input id="sEnd" type="date"></div>
+      </div>
+      <div><label for="sHotel">Hotel</label><input id="sHotel"></div>
+      <div><label for="sAddr">Adresa hotelului (în turcă, cum apare pe rezervare)</label><input id="sAddr"></div>
+    </div>
+    <div class="card grid">
+      <h3>Curs folosit pentru solduri</h3>
+      <div class="row">
+        <div style="flex:1"><label for="sTry">1 TRY = lei</label><input id="sTry" type="number" step="0.0001" inputmode="decimal"></div>
+        <div style="flex:1"><label for="sEur">1 EUR = lei</label><input id="sEur" type="number" step="0.0001" inputmode="decimal"></div>
+      </div>
+    </div>
+    <div class="card"><h3>Gașca</h3><p class="mute" style="margin-top:0">Familie = numele comun după care se fac soldurile. Copiii nu intră implicit la împărțirea cheltuielilor; îi poți bifa la o cheltuială anume.</p><div class="grid" id="sPeople"></div><button type="button" class="btn alt" id="addP" style="margin-top:10px">+ Încă un om</button></div>
+    <button class="btn" type="submit">Salvează setările</button>
+    <span id="sMsg" class="mute" role="status"></span>
+  </form>
+</section>
+
+</main>
+
+<style>#lock{position:fixed;inset:0;z-index:20;background:var(--deep);color:#fff;display:grid;place-items:center;padding:16px}#lock[hidden]{display:none}#lock form{width:min(100%,360px);display:grid;gap:12px}#lock h2{font-size:28px}#lock p{margin:0;color:#c8d3ff}</style>
+<div id="lock" hidden><form id="lockF"><h2>Gașca la Istanbul</h2><p>Scrie codul grupului, primit de la organizator.</p><input id="codeIn" autocomplete="off" aria-label="Codul grupului" required><button class="btn red" type="submit">Intră</button></form></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const ls={get(k,d){try{const v=localStorage.getItem('ist_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('ist_'+k,JSON.stringify(v))}catch(e){}}};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fmt=(n,c='lei')=>(Math.round(n*100)/100).toLocaleString('ro-RO',{minimumFractionDigits:0,maximumFractionDigits:2})+' '+c;
+
+const TABS=[['bani','Bani'],['masini','Mașini'],['program','Program'],['locuri','Locuri'],['fraze','Fraze'],['info','Info'],['setari','Setări']];
+const CHECKS=[['procura','Procură legalizată + apostilă (dacă mașina nu e pe numele tău sau e în leasing)'],['carte','Carte verde valabilă și pentru Turcia (TR)'],['casco','CASCO valabil și în Turcia'],['acte','Talon, RCA și acte de identitate pentru toți din mașină'],['rovi','Rovinietă electronică Bulgaria'],['hgs','HGS pentru autostrăzile și podurile din Turcia'],['dotari','2 triunghiuri, trusă medicală, extinctor']];
+const ROAD=['Traseul uzual: România → Bulgaria (Ruse) → vama Kapitan Andreevo / Kapıkule → Edirne → Istanbul.','La Kapıkule se poate sta mult la coadă. Fiecare mașină trece separat, așa că stabiliți un punct de întâlnire după vamă.','Autostrăzile și podurile din Turcia nu au case de plată: taxa se ia prin HGS, iar fără el primești penalitate.','În Istanbul traficul e foarte greu. Lăsați mașinile în parcarea hotelului și mergeți cu tramvaiul T1, metroul și feribotul.','Treceți în Locuri parcarea hotelului și benzinăriile unde vă regrupați.'];
+const TIPS=['Cardurile se acceptă aproape peste tot. Țineți și câteva lire cash pentru taxi, bacșiș și toalete publice.','Taxi: cereți să pornească aparatul (taksimetre) sau folosiți BiTaksi.','La moschei: umeri și genunchi acoperiți, femeile au nevoie de eșarfă. Intrarea se oprește în timpul rugăciunii.','În bazar prețul se negociază. Începeți de la jumătate.','Pentru 13 persoane rezervați restaurantul din timp și cereți o masă comună („on üç kişilik masa”).'];
+const PHR=[['Merhaba','mer-ha-ba','Bună ziua'],['Teşekkür ederim','te-șe-kür e-de-rim','Mulțumesc'],['Lütfen','lüt-fen','Vă rog'],['Evet / Hayır','e-vet / ha-îr','Da / Nu'],['Ne kadar?','ne ka-dar','Cât costă?'],['Hesap lütfen','he-sap lüt-fen','Nota, vă rog'],['Çok pahalı','ciok pa-ha-lî','E prea scump'],['İndirim var mı?','in-di-rim var mî','Faceți reducere?'],['On üç kişilik masa lütfen','on üci ki-și-lik ma-sa lüt-fen','O masă pentru 13 persoane, vă rog'],['Tuvalet nerede?','tu-va-let ne-re-de','Unde e toaleta?'],['Bir çay lütfen','bir ceai lüt-fen','Un ceai, vă rog'],['Su','su','Apă'],['Afiyet olsun','a-fi-iet ol-sun','Poftă bună'],['Şerefe!','șe-re-fe','Noroc!'],['Benzin istasyonu nerede?','ben-zin is-tas-io-nu ne-re-de','Unde e benzinăria?'],['Depoyu doldurun lütfen','de-po-iu dol-du-run lüt-fen','Plinul, vă rog'],['Otopark nerede?','o-to-park ne-re-de','Unde e parcarea?'],['Bu adrese lütfen','bu a-dre-se lüt-fen','La adresa asta, vă rog'],['Anlamıyorum','an-la-mî-io-rum','Nu înțeleg'],['İngilizce biliyor musunuz?','in-ghi-liz-ge bi-li-ior mu-su-nuz','Vorbiți engleză?'],['Yardım edin!','iar-dîm e-din','Ajutor!']];
+
+const S={settings:null,expenses:[],cars:[],plan:[],places:[],loaded:false};
+let me=ls.get('me',''),cat='Toate',view='bani',split=null;
+
+/* ---------- store: shared db, or this browser if db is unavailable ---------- */
+let store=null;
+function localStore(){
+  const subs={};const data=ls.get('local',{});
+  const emit=k=>(subs[k]||[]).forEach(f=>f());
+  const save=()=>ls.set('local',data);
+  return {
+    watch(c,cb){(subs[c]=subs[c]||[]).push(()=>cb(Object.entries(data[c]||{}).map(([id,v])=>({id,...v}))));emit(c)},
+    watchDoc(p,cb){(subs[p]=subs[p]||[]).push(()=>cb(data[p]||null));emit(p)},
+    put(c,id,o){(data[c]=data[c]||{})[id]=o;save();emit(c)},
+    patch(c,id,o){data[c]=data[c]||{};data[c][id]={...(data[c][id]||{}),...o};save();emit(c)},
+    del(c,id){if(data[c])delete data[c][id];save();emit(c)},
+    putDoc(p,o){data[p]=o;save();emit(p)}
+  };
+}
+function apiStore(base){
+  const cache={},subs={};let loaded=false,es=null;
+  const colOf=c=>(cache[c]=cache[c]||new Map);
+  const emit=c=>(subs[c]||[]).forEach(f=>f());
+  const list=c=>[...colOf(c).entries()].map(([id,v])=>({id,...v}));
+  const code=()=>ls.get('code','');
+  async function req(method,url,body){
+    const r=await fetch(base+url,{method,headers:{'Content-Type':'application/json','X-Group-Code':code()},body:body?JSON.stringify({data:body}):undefined});
+    if(r.status===401){askCode();throw new Error('cod')}
+    if(!r.ok)throw new Error('eroare '+r.status);
+    return r.json();
+  }
+  async function loadAll(){
+    try{
+      const rows=await req('GET','/api/items');
+      Object.keys(cache).forEach(k=>cache[k].clear());
+      rows.forEach(r=>colOf(r.col).set(r.id,r.data||{}));
+      loaded=true;$('#banner').style.display='none';Object.keys(subs).forEach(emit);openLive();
+    }catch(e){if(e.message!=='cod')warn('Nu pot citi datele ('+e.message+'). Verifică internetul.')}
+  }
+  function openLive(){
+    if(es||!window.EventSource)return;let first=true;
+    es=new EventSource(base+'/api/events?code='+encodeURIComponent(code()));
+    es.onopen=()=>{if(!first)loadAll();first=false};
+    es.onmessage=ev=>{let m;try{m=JSON.parse(ev.data)}catch(e){return}
+      if(m.type==='put'){colOf(m.col).set(m.id,m.data||{});emit(m.col)}else if(m.type==='del'){colOf(m.col).delete(m.id);emit(m.col)}};
+  }
+  function askCode(){const l=$('#lock');l.hidden=false;$('#codeIn').focus()}
+  $('#lockF').onsubmit=e=>{e.preventDefault();ls.set('code',$('#codeIn').value.trim());$('#lock').hidden=true;if(es){es.close();es=null}loadAll()};
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadAll()});
+  setInterval(()=>{if(!document.hidden)loadAll()},60000);
+  loadAll();
+  const send=(c,id,o)=>{colOf(c).set(id,o);emit(c);return req('PUT','/api/items/'+encodeURIComponent(c)+'/'+encodeURIComponent(id),o).catch(e=>{if(e.message!=='cod')werr(e)})};
+  const split=p=>{const i=p.indexOf('/');return[p.slice(0,i),p.slice(i+1)]};
+  return {
+    watch(c,cb){(subs[c]=subs[c]||[]).push(()=>cb(list(c)));if(loaded)cb(list(c))},
+    watchDoc(p,cb){const[c,id]=split(p);(subs[c]=subs[c]||[]).push(()=>cb(colOf(c).get(id)||null));if(loaded)cb(colOf(c).get(id)||null)},
+    put:send,
+    patch(c,id,o){return send(c,id,{...(colOf(c).get(id)||{}),...o})},
+    del(c,id){colOf(c).delete(id);emit(c);return req('DELETE','/api/items/'+encodeURIComponent(c)+'/'+encodeURIComponent(id)).catch(e=>{if(e.message!=='cod')werr(e)})},
+    putDoc(p,o){const[c,id]=split(p);return send(c,id,o)}
+  };
+}
+function warn(t){const b=$('#banner');b.textContent=t;b.style.display='block'}
+function werr(e){warn('Nu s-a salvat: '+(e&&e.message||'verifică internetul și încearcă din nou.'))}
+
+/* ---------- helpers ---------- */
+const people=()=>S.settings?.people||[];
+const pname=id=>people().find(p=>p.id===id)?.name||'?';
+const famOf=p=>(p.family||'').trim()||p.name;
+const fam=id=>{const p=people().find(x=>x.id===id);return p?famOf(p):'?'};
+const fams=()=>{const m=new Map();people().forEach(p=>{const f=famOf(p);if(!m.has(f))m.set(f,[]);m.get(f).push(p)});return m};
+const famLabel=f=>{const m=fams().get(f);return m&&m.length>1?'Familia '+f:f};
+const adults=()=>people().filter(p=>!p.kid).map(p=>p.id);
+const rate=c=>c==='RON'?1:c==='EUR'?(+S.settings?.rates?.EUR||5.3):(+S.settings?.rates?.TRY||0.093);
+function balances(){
+  const b={};fams().forEach((_,f)=>b[f]=0);const ids=new Set(people().map(p=>p.id));
+  for(const e of S.expenses){
+    const v=(+e.amount||0)*rate(e.cur);
+    if(e.kind==='transfer'){const f=e.fromFam||fam(e.payer),t=e.toFam||fam((e.split||[])[0]);if(f in b)b[f]+=v;if(t in b)b[t]-=v;continue}
+    const sp=(e.split||[]).filter(id=>ids.has(id));if(!sp.length)continue;
+    const pf=fam(e.payer);if(pf in b)b[pf]+=v;sp.forEach(id=>{const f=fam(id);if(f in b)b[f]-=v/sp.length});
+  }
+  return b;
+}
+function settle(b){
+  const cr=[],db=[];for(const[id,v]of Object.entries(b)){if(v>0.5)cr.push([id,v]);else if(v<-0.5)db.push([id,-v])}
+  cr.sort((a,c)=>c[1]-a[1]);db.sort((a,c)=>c[1]-a[1]);const out=[];let i=0,j=0;
+  while(i<db.length&&j<cr.length){const m=Math.min(db[i][1],cr[j][1]);out.push([db[i][0],cr[j][0],m]);db[i][1]-=m;cr[j][1]-=m;if(db[i][1]<0.5)i++;if(cr[j][1]<0.5)j++}
+  return out;
+}
+
+/* ---------- render ---------- */
+function renderTabs(){$('#tabs').innerHTML=TABS.map(([k,t])=>`<a href="#${k}" class="${k===view?'on':''}">${t}</a>`).join('');TABS.forEach(([k])=>$('#v-'+k).classList.toggle('on',k===view))}
+function renderHead(){
+  const s=S.settings||{};$('#tName').textContent=s.name||'Gașca la Istanbul';
+  const d=s.start?new Date(s.start+'T00:00'):null,e=s.end?new Date(s.end+'T00:00'):null;
+  const o={day:'numeric',month:'long'};
+  $('#tDates').textContent=(d?d.toLocaleDateString('ro-RO',o)+(e?' – '+e.toLocaleDateString('ro-RO',o):''):'Datele încă nu sunt stabilite')+' · '+people().length+' oameni'+(people().some(p=>p.kid)?' ('+people().filter(p=>p.kid).length+' copii)':'')+' · '+S.cars.length+' mașini';
+  const cd=$('#cd');if(d){const n=Math.ceil((d-new Date(today()+'T00:00'))/864e5);cd.hidden=n<0;cd.textContent=n===0?'Plecăm azi!':n===1?'Mâine plecăm':'Mai sunt '+n+' zile'}else cd.hidden=true;
+  const opts='<option value="">alege…</option>'+people().map(p=>`<option value="${esc(p.id)}"${p.id===me?' selected':''}>${esc(p.name)}</option>`).join('');
+  $('#meSel').innerHTML=opts;
+}
+function chipsK(el,sel,on){el.innerHTML=people().map(p=>`<button type="button" class="chip${sel.includes(p.id)?' on':''}" data-id="${esc(p.id)}">${esc(p.name)}${p.kid?' · copil':''}</button>`).join('');el.onclick=ev=>{const b=ev.target.closest('.chip');if(b)on(b.dataset.id)}}
+function chips(el,sel,on){el.innerHTML=people().map(p=>`<button type="button" class="chip${sel.includes(p.id)?' on':''}" data-id="${esc(p.id)}">${esc(p.name)}</button>`).join('');el.onclick=ev=>{const b=ev.target.closest('.chip');if(b)on(b.dataset.id)}}
+function renderBani(){
+  const ids=people().map(p=>p.id),ad=adults();if(!split)split=ad.slice();split=split.filter(id=>ids.includes(id));
+  const pay=$('#ePay'),pv=pay.value||me;pay.innerHTML=people().map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');if(pv&&ids.includes(pv))pay.value=pv;
+  chipsK($('#eSplit'),split,id=>{split=split.includes(id)?split.filter(x=>x!==id):[...split,id];renderBani()});
+  $('#eQuick').innerHTML=`<button type="button" class="chip" data-q="ad">Adulții</button><button type="button" class="chip" data-q="all">Toți, cu copiii</button><button type="button" class="chip" data-q="none">Nimeni</button>`+S.cars.map(c=>`<button type="button" class="chip" data-q="${esc(c.id)}">Mașina lui ${esc(pname(c.driver))}</button>`).join('');
+  $('#eQuick').onclick=ev=>{const q=ev.target.closest('[data-q]')?.dataset.q;if(!q)return;if(q==='ad')split=ad.slice();else if(q==='all')split=ids.slice();else if(q==='none')split=[];else{const c=S.cars.find(x=>x.id===q);if(c)split=[c.driver,...(c.pass||[])].filter(id=>ad.includes(id))}renderBani()};
+  const b=balances();const exp=S.expenses.filter(e=>e.kind!=='transfer');
+  const tot=exp.reduce((s,e)=>s+(+e.amount||0)*rate(e.cur),0);
+  $('#kTot').textContent=fmt(tot);$('#kAvg').textContent=fmt(ad.length?tot/ad.length:0);
+  const k=$('#kMe'),mf=me&&fam(me);if(mf&&mf in b){k.textContent=(b[mf]>0?'+':'')+fmt(b[mf]);k.className=b[mf]>=0?'p':'n'}else{k.textContent='alege cine ești';k.className=''}
+  const max=Math.max(1,...Object.values(b).map(Math.abs));
+  $('#bals').innerHTML=[...fams()].map(([f,m])=>{const v=b[f]||0,w=Math.abs(v)/max*50;return `<div class="bal"><span>${esc(famLabel(f))}<br><span class="mute">${m.length} ${m.length===1?'om':'oameni'}</span></span><div class="bar"><i style="left:${v>=0?50:50-w}%;width:${w}%;background:${v>=0?'var(--pos)':'var(--neg)'}"></i></div><span class="amt ${v>=0?'p':'n'}">${v>0?'+':''}${fmt(v)}</span></div>`}).join('')||'<p class="mute">Adaugă oamenii în Setări.</p>';
+  const st=settle(b);
+  $('#settle').innerHTML=st.length?st.map(([f,t,v])=>`<div class="settle"><span><b>${esc(famLabel(f))}</b> îi dă → <b>${esc(famLabel(t))}</b> <b class="n">${fmt(v)}</b> <span class="mute">≈ ${fmt(v/rate('EUR'),'€')}</span></span><button class="btn alt" data-f="${esc(f)}" data-t="${esc(t)}" data-v="${v.toFixed(2)}">Am dat banii</button></div>`).join(''):'<p class="mute">Toată lumea e chit. 🎉</p>'.replace(' 🎉','');
+  const list=[...S.expenses].sort((a,c)=>(c.at||0)-(a.at||0));
+  $('#expList').innerHTML=list.length?list.map(e=>e.kind==='transfer'?`<div class="item"><div class="t"><b>${esc(famLabel(e.fromFam||fam(e.payer)))} → ${esc(famLabel(e.toFam||fam((e.split||[])[0])))}</b><div class="mute">Decontare</div></div><span class="v2">${fmt(+e.amount,'lei')}</span><button class="x" data-del="${esc(e.id)}" aria-label="Șterge">×</button></div>`:`<div class="item"><div class="t"><b>${esc(e.desc)}</b><div class="mute">${esc(pname(e.payer))} a plătit · ${(e.split||[]).length===ids.length?'toți':(e.split||[]).length===ad.length&&ad.every(id=>(e.split||[]).includes(id))?'adulții':(e.split||[]).length+' oameni'}</div></div><span class="v2">${fmt(+e.amount,esc(e.cur))}</span><button class="x" data-del="${esc(e.id)}" aria-label="Șterge">×</button></div>`).join(''):'<p class="mute">Încă nicio cheltuială.</p>';
+}
+function renderCars(){
+  const ids=people().map(p=>p.id);
+  $('#cars').innerHTML=S.cars.length?S.cars.map(c=>{const ch=c.checks||{},done=CHECKS.filter(([k])=>ch[k]).length;const crew=[c.driver,...(c.pass||[])].filter(id=>ids.includes(id));
+    return `<div class="card car"><h3><span>Mașina lui ${esc(pname(c.driver))}</span>${c.plate?`<span class="plate">${esc(c.plate)}</span>`:''}</h3>
+    <div class="mute">${crew.length} ${crew.length===1?'om':'oameni'}: ${crew.map(id=>esc(pname(id))).join(', ')}</div>
+    ${c.phone?`<div class="mute">Telefon: ${esc(c.phone)}</div>`:''}
+    <div class="prog"><i style="width:${done/CHECKS.length*100}%"></i></div><div class="mute">${done} din ${CHECKS.length} gata</div>
+    ${CHECKS.map(([k,t])=>`<label class="chk"><input type="checkbox" data-car="${esc(c.id)}" data-k="${k}"${ch[k]?' checked':''}>${t}</label>`).join('')}
+    <button class="btn alt" data-delcar="${esc(c.id)}" style="margin-top:8px">Șterge mașina</button></div>`}).join(''):'<div class="card mute">Nicio mașină încă. Adaugă-o pe a ta mai jos.</div>';
+  const taken=new Set(S.cars.flatMap(c=>[c.driver,...(c.pass||[])]));
+  const free=people().filter(p=>!taken.has(p.id));
+  const dv=$('#cDrv').value;$('#cDrv').innerHTML=free.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')||'<option value="">Toți sunt deja într-o mașină</option>';if(dv&&free.some(p=>p.id===dv))$('#cDrv').value=dv;else if(me&&free.some(p=>p.id===me))$('#cDrv').value=me;
+  window._pass=(window._pass||[]).filter(id=>free.some(p=>p.id===id)&&id!==$('#cDrv').value);
+  const el=$('#cPass');el.innerHTML=free.filter(p=>p.id!==$('#cDrv').value).map(p=>`<button type="button" class="chip${window._pass.includes(p.id)?' on':''}" data-id="${esc(p.id)}">${esc(p.name)}</button>`).join('')||'<span class="mute">Nu mai e nimeni liber.</span>';
+  $('#road').innerHTML='<ul class="tips">'+ROAD.map(t=>`<li>${t}</li>`).join('')+'</ul>';
+}
+function renderPlan(){
+  const g={};[...S.plan].sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||''))).forEach(p=>(g[p.date]=g[p.date]||[]).push(p));
+  const ds=Object.keys(g);
+  $('#plan').innerHTML=ds.length?ds.map(d=>`<div class="card sec"><h3>${esc(new Date(d+'T00:00').toLocaleDateString('ro-RO',{weekday:'long',day:'numeric',month:'long'}))}</h3>${g[d].map(p=>`<div class="item"><span class="v2" style="min-width:3.2em">${esc(p.time||'—')}</span><div class="t"><b>${esc(p.title)}</b>${p.note?`<div class="mute">${esc(p.note)}</div>`:''}</div><button class="x" data-delplan="${esc(p.id)}" aria-label="Șterge">×</button></div>`).join('')}</div>`).join(''):'<div class="card mute">Programul e gol. Adăugați ce vreți să faceți, pe zile.</div>';
+  if(!$('#pDate').value&&S.settings?.start)$('#pDate').value=S.settings.start;
+}
+function renderPlaces(){
+  const cats=['Toate',...new Set(S.places.map(p=>p.cat||'Altele'))];if(!cats.includes(cat))cat='Toate';
+  $('#catF').innerHTML=cats.map(c=>`<button class="chip${c===cat?' on':''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('');
+  const l=S.places.filter(p=>cat==='Toate'||(p.cat||'Altele')===cat).sort((a,b)=>(a.name||'').localeCompare(b.name||''));
+  $('#places').innerHTML=l.length?l.map(p=>`<div class="item"><div class="t"><span class="cat">${esc(p.cat||'Altele')}</span><b>${esc(p.name)}</b>${p.note?`<div class="mute">${esc(p.note)}</div>`:''}</div><a class="maps" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent((p.name||'')+' Istanbul')}">Hartă ↗</a><button class="x" data-delplace="${esc(p.id)}" aria-label="Șterge">×</button></div>`).join(''):'<p class="mute">Niciun loc salvat.</p>';
+}
+function renderPhr(){const q=$('#phQ').value.trim().toLowerCase();$('#phr').innerHTML=PHR.filter(p=>!q||p.join(' ').toLowerCase().includes(q)).map((p,i)=>`<div class="ph"><b>${esc(p[0])}</b><span class="pr">${esc(p[1])}</span><span class="ro">${esc(p[2])}</span><button class="btn alt" data-copy="${esc(p[0])}">Copiază</button></div>`).join('')||'<p class="mute">Nimic găsit.</p>'}
+function renderInfo(){const s=S.settings||{};$('#hAddr').textContent=s.hotelAddr||'Completează adresa hotelului în Setări';$('#hName').textContent=s.hotel||'';$('#tips').innerHTML=TIPS.map(t=>`<li>${t}</li>`).join('')}
+let setDirty=false,draftPeople=null;
+function renderSet(){
+  if(setDirty)return;const s=S.settings||{};
+  $('#sName').value=s.name||'';$('#sStart').value=s.start||'';$('#sEnd').value=s.end||'';$('#sHotel').value=s.hotel||'';$('#sAddr').value=s.hotelAddr||'';$('#sTry').value=s.rates?.TRY??'';$('#sEur').value=s.rates?.EUR??'';
+  draftPeople=people().map(p=>({...p}));drawPeople();
+}
+function drawPeople(){$('#sPeople').innerHTML=draftPeople.map((p,i)=>`<div class="row"><input data-pi="${i}" value="${esc(p.name)}" aria-label="Nume ${i+1}" style="flex:2 1 160px"><input data-pf="${i}" value="${esc(p.family||'')}" placeholder="Familie" aria-label="Familia lui ${esc(p.name)}" style="flex:1 1 110px"><label class="chk" style="margin:0;color:inherit"><input type="checkbox" data-pk="${i}"${p.kid?' checked':''}>copil</label><button type="button" class="x" data-pdel="${i}" aria-label="Scoate">×</button></div>`).join('')}
+function render(){renderTabs();renderHead();renderBani();renderCars();renderPlan();renderPlaces();renderInfo();renderSet()}
+
+/* ---------- events ---------- */
+function route(){const h=location.hash.slice(1);view=TABS.some(t=>t[0]===h)?h:'bani';renderTabs();scrollTo({top:0})}
+addEventListener('hashchange',route);
+$('#meSel').onchange=e=>{me=e.target.value;ls.set('me',me);render()};
+$('#fExp').onsubmit=e=>{e.preventDefault();if(!store||!S.settings)return;const a=+$('#eAmt').value;if(!(a>0)||!split.length){warn('Pune o sumă și alege cel puțin un om la împărțire.');return}
+  store.put('expenses',uid(),{kind:'expense',desc:$('#eDesc').value.trim(),amount:a,cur:$('#eCur').value,payer:$('#ePay').value,split:[...split],at:Date.now(),by:me||null});
+  $('#eDesc').value='';$('#eAmt').value='';$('#banner').style.display='none'};
+$('#settle').onclick=e=>{const b=e.target.closest('[data-f]');if(!b||!store)return;store.put('expenses',uid(),{kind:'transfer',amount:+b.dataset.v,cur:'RON',fromFam:b.dataset.f,toFam:b.dataset.t,at:Date.now(),by:me||null})};
+let lastDel=null;
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-del],[data-delplan],[data-delplace],[data-delcar],[data-copy],[data-cat],[data-pdel]');if(!t)return;
+  if(t.dataset.del){if(lastDel!==t.dataset.del){lastDel=t.dataset.del;t.textContent='Sigur?';t.style.fontSize='14px';setTimeout(()=>{lastDel=null;renderBani()},3000);return}store.del('expenses',t.dataset.del);lastDel=null}
+  else if(t.dataset.delplan)store.del('plan',t.dataset.delplan);
+  else if(t.dataset.delplace)store.del('places',t.dataset.delplace);
+  else if(t.dataset.delcar){if(t.textContent!=='Apasă din nou ca să ștergi'){t.textContent='Apasă din nou ca să ștergi';return}store.del('cars',t.dataset.delcar)}
+  else if(t.dataset.copy){navigator.clipboard?.writeText(t.dataset.copy).then(()=>{t.textContent='Copiat';setTimeout(()=>t.textContent='Copiază',1500)},()=>{})}
+  else if(t.dataset.cat){cat=t.dataset.cat;renderPlaces()}
+  else if(t.dataset.pdel){draftPeople.splice(+t.dataset.pdel,1);setDirty=true;drawPeople()}
+});
+$('#cars').onchange=e=>{const i=e.target;if(!i.dataset.car||!store)return;const c=S.cars.find(x=>x.id===i.dataset.car);if(!c)return;store.patch('cars',c.id,{checks:{...(c.checks||{}),[i.dataset.k]:i.checked}})};
+$('#cDrv').onchange=()=>renderCars();
+$('#cPass').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const id=b.dataset.id;window._pass=window._pass.includes(id)?window._pass.filter(x=>x!==id):[...window._pass,id];renderCars()};
+$('#fCar').onsubmit=e=>{e.preventDefault();const d=$('#cDrv').value;if(!d||!store)return;store.put('cars',uid(),{driver:d,plate:$('#cPlate').value.trim().toUpperCase(),phone:$('#cPhone').value.trim(),pass:[...window._pass],checks:{}});window._pass=[];$('#cPlate').value='';$('#cPhone').value=''};
+$('#fPlan').onsubmit=e=>{e.preventDefault();if(!store)return;store.put('plan',uid(),{date:$('#pDate').value,time:$('#pTime').value,title:$('#pTitle').value.trim(),note:$('#pNote').value.trim()});$('#pTitle').value='';$('#pNote').value='';$('#pTime').value=''};
+$('#fPlace').onsubmit=e=>{e.preventDefault();if(!store)return;store.put('places',uid(),{name:$('#lName').value.trim(),cat:$('#lCat').value,note:$('#lNote').value.trim()});$('#lName').value='';$('#lNote').value=''};
+$('#phQ').oninput=renderPhr;
+$('#fSet').oninput=e=>{setDirty=true;const t=e.target,d=t.dataset;if(d.pi)draftPeople[+d.pi].name=t.value;if(d.pf)draftPeople[+d.pf].family=t.value;if(d.pk)draftPeople[+d.pk].kid=t.checked};
+$('#fSet').onchange=e=>{const d=e.target.dataset;if(d.pk){setDirty=true;draftPeople[+d.pk].kid=e.target.checked}};
+$('#addP').onclick=()=>{setDirty=true;draftPeople.push({id:'p'+uid(),name:''});drawPeople();$('#sPeople').lastElementChild.querySelector('input').focus()};
+$('#fSet').onsubmit=e=>{e.preventDefault();if(!store)return;
+  const s={...(S.settings||{}),name:$('#sName').value.trim(),start:$('#sStart').value,end:$('#sEnd').value,hotel:$('#sHotel').value.trim(),hotelAddr:$('#sAddr').value.trim(),rates:{TRY:+$('#sTry').value||0.093,EUR:+$('#sEur').value||5.3},people:draftPeople.filter(p=>p.name.trim()).map(p=>({id:p.id,name:p.name.trim(),family:(p.family||'').trim(),kid:!!p.kid}))};
+  setDirty=false;store.putDoc('trip/settings',s);$('#sMsg').textContent='Salvat.';setTimeout(()=>$('#sMsg').textContent='',2500)};
+
+/* ---------- boot ---------- */
+route();renderPhr();renderInfo();
+const loadT=setTimeout(()=>{if(!S.loaded)warn('Datele comune se încarcă greu. Verifică internetul.')},10000);
+function attach(st){
+  store=st;
+  st.watchDoc('trip/settings',d=>{S.loaded=true;clearTimeout(loadT);S.settings=d||{people:[],rates:{TRY:0.093,EUR:5.3}};render()});
+  st.watch('expenses',l=>{S.expenses=l;renderBani()});
+  st.watch('cars',l=>{S.cars=l;renderCars();renderBani();renderHead()});
+  st.watch('plan',l=>{S.plan=l;renderPlan()});
+  st.watch('places',l=>{S.places=l;renderPlaces()});
+}
+(()=>{
+  const C=window.APP_CONFIG||{};
+  if(window.fetch)attach(apiStore((C.apiUrl||'').replace(/\/$/,'')));
+  else{warn('Browserul e prea vechi pentru datele comune.');attach(localStore())}
+})();
+}
+</script>
+
+</body>
+</html>
