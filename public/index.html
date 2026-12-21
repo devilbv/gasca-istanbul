@@ -36,11 +36,14 @@ label{display:block;font-size:14px;color:var(--mute);margin-bottom:4px}
 <body>
 
 <style>
-header{background:var(--deep);color:#fff;position:relative;overflow:hidden}
-header .wrap{position:relative;z-index:1;padding-top:22px;padding-bottom:0}
+header{background:var(--deep) url(hero-sm.jpg) center 28%/cover no-repeat;color:#fff;position:relative;overflow:hidden;min-height:max(440px,112vw);border-bottom:6px solid var(--tq);display:flex;flex-direction:column;justify-content:flex-end}
+@media(min-width:600px){header{min-height:460px;background-position:center 30%}}@media(min-width:801px){header{background-image:url(hero.jpg);min-height:min(56vw,560px)}}
+header::before{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(14,37,101,.96) 0%,rgba(14,37,101,.75) 30%,rgba(14,37,101,.15) 62%,rgba(14,37,101,0) 80%)}
+header .wrap{position:relative;z-index:1;padding-top:22px;padding-bottom:22px;width:100%}
+header h1{text-shadow:0 2px 12px rgba(0,0,0,.45)}
+.cd[hidden]{display:none}
 header h1{font-size:clamp(32px,7vw,52px);font-weight:800}
 header p{margin:6px 0 0;color:#c8d3ff}
-.sky{display:block;width:100%;height:110px;margin-top:8px}
 .me{display:flex;gap:8px;align-items:center;margin-top:14px;flex-wrap:wrap}
 .me select{width:auto;background:#1b3584;color:#fff;border-color:#3552b0}
 .cd{display:inline-block;background:var(--red);color:#fff;border-radius:99px;padding:4px 12px;font-weight:700;font-size:14px}
@@ -56,19 +59,6 @@ nav a.on{background:#fff;color:var(--blue)}
     <p id="tDates">13 oameni · cu mașinile</p>
     <div class="me"><span>Eu sunt</span><select id="meSel" aria-label="Cine ești"></select><span id="cd" class="cd" hidden></span></div>
   </div>
-  <svg class="sky" viewBox="0 0 1200 110" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-    <g fill="#14a39a" opacity=".35"><circle cx="980" cy="30" r="16"/></g>
-    <g fill="#1d3fa6">
-      <rect x="0" y="88" width="1200" height="22"/>
-      <rect x="140" y="20" width="7" height="70"/><path d="M140 20l3.5-14 3.5 14z"/>
-      <rect x="380" y="14" width="7" height="76"/><path d="M380 14l3.5-14 3.5 14z"/>
-      <path d="M170 90v-26a95 60 0 0 1 190 0v26z"/><path d="M215 64a50 34 0 0 1 100 0z"/>
-      <rect x="262" y="22" width="6" height="12"/>
-      <path d="M560 90v-20a60 40 0 0 1 120 0v20z"/><rect x="540" y="30" width="6" height="60"/><path d="M540 30l3-12 3 12z"/><rect x="694" y="30" width="6" height="60"/><path d="M694 30l3-12 3 12z"/>
-      <rect x="820" y="40" width="34" height="50"/><path d="M816 40l21-30 21 30z"/>
-    </g>
-    <path d="M0 98c60-6 120 6 180 0s120-6 180 0 120 6 180 0 120-6 180 0 120 6 180 0 120-6 180 0 120 6 120 0v12H0z" fill="#14a39a"/>
-  </svg>
 </header>
 <nav><div class="wrap" id="tabs"></div></nav>
 <div id="banner"></div>
@@ -254,7 +244,7 @@ const TIPS=['Cardurile se acceptă aproape peste tot. Țineți și câteva lire 
 const PHR=[['Merhaba','mer-ha-ba','Bună ziua'],['Teşekkür ederim','te-șe-kür e-de-rim','Mulțumesc'],['Lütfen','lüt-fen','Vă rog'],['Evet / Hayır','e-vet / ha-îr','Da / Nu'],['Ne kadar?','ne ka-dar','Cât costă?'],['Hesap lütfen','he-sap lüt-fen','Nota, vă rog'],['Çok pahalı','ciok pa-ha-lî','E prea scump'],['İndirim var mı?','in-di-rim var mî','Faceți reducere?'],['On üç kişilik masa lütfen','on üci ki-și-lik ma-sa lüt-fen','O masă pentru 13 persoane, vă rog'],['Tuvalet nerede?','tu-va-let ne-re-de','Unde e toaleta?'],['Bir çay lütfen','bir ceai lüt-fen','Un ceai, vă rog'],['Su','su','Apă'],['Afiyet olsun','a-fi-iet ol-sun','Poftă bună'],['Şerefe!','șe-re-fe','Noroc!'],['Benzin istasyonu nerede?','ben-zin is-tas-io-nu ne-re-de','Unde e benzinăria?'],['Depoyu doldurun lütfen','de-po-iu dol-du-run lüt-fen','Plinul, vă rog'],['Otopark nerede?','o-to-park ne-re-de','Unde e parcarea?'],['Bu adrese lütfen','bu a-dre-se lüt-fen','La adresa asta, vă rog'],['Anlamıyorum','an-la-mî-io-rum','Nu înțeleg'],['İngilizce biliyor musunuz?','in-ghi-liz-ge bi-li-ior mu-su-nuz','Vorbiți engleză?'],['Yardım edin!','iar-dîm e-din','Ajutor!']];
 
 const S={settings:null,expenses:[],cars:[],plan:[],places:[],loaded:false};
-let me=ls.get('me',''),cat='Toate',view='bani',split=null;
+let me=ls.get('me',''),cat='Toate',view='program',split=null;
 
 /* ---------- store: shared db, or this browser if db is unavailable ---------- */
 let store=null;
@@ -413,7 +403,7 @@ function drawPeople(){$('#sPeople').innerHTML=draftPeople.map((p,i)=>`<div class
 function render(){renderTabs();renderHead();renderBani();renderCars();renderPlan();renderPlaces();renderInfo();renderSet()}
 
 /* ---------- events ---------- */
-function route(){const h=location.hash.slice(1);view=TABS.some(t=>t[0]===h)?h:'bani';renderTabs();scrollTo({top:0});const n=$('#tabs'),t=n.querySelector('.on'),sc=n.parentElement;if(t&&sc)sc.scrollLeft=t.offsetLeft-(sc.clientWidth-t.offsetWidth)/2}
+function route(){const h=location.hash.slice(1);view=TABS.some(t=>t[0]===h)?h:'program';renderTabs();scrollTo({top:0});const n=$('#tabs'),t=n.querySelector('.on'),sc=n.parentElement;if(t&&sc)sc.scrollLeft=t.offsetLeft-(sc.clientWidth-t.offsetWidth)/2}
 addEventListener('hashchange',route);
 $('#meSel').onchange=e=>{me=e.target.value;ls.set('me',me);render()};
 $('#fExp').onsubmit=e=>{e.preventDefault();if(!store||!S.settings)return;const a=+$('#eAmt').value;if(!(a>0)||!split.length){warn('Pune o sumă și alege cel puțin un om la împărțire.');return}
