@@ -1,0 +1,5 @@
+# Gașca la Istanbul: actualizare automată la 5 minute și backup zilnic la 03:30 (ora serverului)
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+*/5 * * * * root /opt/gasca-istanbul/ops/autoupdate.sh >> /var/log/gasca-autoupdate.log 2>&1
+30 3 * * * root /opt/gasca-istanbul/ops/backup.sh >> /var/log/gasca-backup.log 2>&1

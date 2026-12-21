@@ -65,3 +65,23 @@ cd /opt/gasca-istanbul && git pull && docker compose up -d --build
 - Butonul roșu ₺: convertor lire ↔ lei ↔ euro, după cursul din Setări.
 - Merge și fără internet: aplicația și ultimele date rămân în telefon, iar ce adaugi offline se trimite când revine internetul. Pozele și harta nouă au nevoie de internet.
 - Pozele se micșorează în telefon înainte de urcare (max 1600 px, fără date GPS) și stau în volumul Docker, în `/data/photos`.
+
+## Backup și actualizare automată
+
+Instalare (o singură dată, după `git pull`):
+
+```bash
+cp /opt/gasca-istanbul/ops/gasca-istanbul.cron /etc/cron.d/gasca-istanbul && chmod 644 /etc/cron.d/gasca-istanbul
+```
+
+- La 5 minute: dacă pe GitHub e o versiune nouă, se aplică singură. Jurnal: `/var/log/gasca-autoupdate.log`.
+- Zilnic la 03:30 (ora serverului): backup în `/opt/backups/gasca-istanbul`, păstrat 14 zile. Jurnal: `/var/log/gasca-backup.log`.
+
+Restaurare dintr-un backup:
+
+```bash
+cd /tmp && tar -xzf /opt/backups/gasca-istanbul/istanbul-DATA.tar.gz
+docker cp /tmp/data/. gasca-istanbul:/data/ && docker restart gasca-istanbul
+```
+
+Oprire actualizare automată: `rm /etc/cron.d/gasca-istanbul` (oprește și backupul).
