@@ -199,7 +199,7 @@ h2{font-size:24px;margin-bottom:10px}h3{font-size:18px;margin-bottom:8px}
   <div class="card sec"><div class="row"><div style="flex:1 1 200px"><label for="mCar">Sunt în mașina</label><select id="mCar"></select></div><button class="btn" id="mShare" style="flex:1 1 200px;align-self:flex-end"></button></div>
   <p class="mute" id="mNote" style="margin:10px 0 0">Poziția se trimite cât timp aplicația e deschisă pe ecran. Ajunge un singur telefon pe mașină.</p></div>
   <div id="map" class="sec" role="region" aria-label="Harta convoiului"></div>
-  <div class="row sec"><button class="btn alt" id="mFit">Arată toate mașinile</button></div>
+  <div class="row sec"><button class="btn alt" id="mFit">Arată toate mașinile</button><span id="mHotel" class="row"></span></div>
   <div class="card sec" id="mList"></div>
 </section>
 
@@ -239,8 +239,8 @@ h2{font-size:24px;margin-bottom:10px}h3{font-size:18px;margin-bottom:8px}
 </section>
 
 <section class="v" id="v-info">
-  <style>.taxi{background:var(--deep);color:#fff;border-radius:16px;padding:20px}.taxi .addr{font-size:clamp(22px,5vw,32px);font-weight:700;line-height:1.2;margin:8px 0}.sos{display:flex;align-items:center;gap:16px}.sos b{font-size:48px;color:var(--red);line-height:1}.tips li{margin:8px 0}</style>
-  <div class="taxi sec"><span style="color:#c8d3ff">Arată-i taximetristului</span><div class="addr" id="hAddr">Completează adresa hotelului în Setări</div><div id="hName" style="color:#c8d3ff"></div></div>
+  <style>.taxi{background:var(--deep);color:#fff;border-radius:16px;padding:20px}.taxi .btn{background:var(--tq)}.taxi .btn.alt{background:transparent;color:#fff;border-color:rgba(255,255,255,.4)}.sos b{flex:none}.taxi .addr{font-size:clamp(22px,5vw,32px);font-weight:700;line-height:1.2;margin:8px 0}.sos{display:flex;align-items:center;gap:16px}.sos b{font-size:48px;color:var(--red);line-height:1}.tips li{margin:8px 0}</style>
+  <div class="taxi sec"><span style="color:#c8d3ff">Arată-i taximetristului</span><div class="addr" id="hAddr">Completează adresa hotelului în Setări</div><div id="hName" style="color:#c8d3ff"></div><div class="row" id="hNav" style="margin-top:14px"></div></div>
   <div class="two sec">
     <div class="card"><div class="sos"><b>112</b><div>Numărul unic de urgență în Turcia: poliție, ambulanță, pompieri.</div></div></div>
     <div class="card"><h3>Istanbulkart</h3><p style="margin:0">Card reîncărcabil pentru metrou, tramvai, feribot și autobuz. Se cumpără și se încarcă din automatele de la stații. Un card poate plăti pentru mai mulți, îl atingi de mai multe ori la turnichet.</p></div>
@@ -546,7 +546,11 @@ function renderPlaces(){
   $('#places').innerHTML=l.length?l.map(p=>`<div class="item"><div class="t"><span class="cat">${esc(p.cat||'Altele')}</span><b>${esc(p.name)}</b>${p.note?`<div class="mute">${esc(p.note)}</div>`:''}</div><a class="maps" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent((p.name||'')+' Istanbul')}">Deschide în Maps</a><button class="x" data-delplace="${esc(p.id)}" aria-label="Șterge">×</button></div>`).join(''):'<p class="mute">Niciun loc salvat.</p>';
 }
 function renderPhr(){const q=$('#phQ').value.trim().toLowerCase();$('#phr').innerHTML=PHR.filter(p=>!q||p.join(' ').toLowerCase().includes(q)).map((p,i)=>`<div class="ph"><b>${esc(p[0])}</b><span class="pr">${esc(p[1])}</span><span class="ro">${esc(p[2])}</span><button class="btn alt" data-copy="${esc(p[0])}">Copiază</button></div>`).join('')||'<p class="mute">Nimic găsit.</p>'}
-function renderInfo(){const s=S.settings||{};$('#hAddr').textContent=s.hotelAddr||'Completează adresa hotelului în Setări';$('#hName').textContent=s.hotel||'';$('#tips').innerHTML=TIPS.map(t=>`<li>${t}</li>`).join('')}
+const hotelQ=()=>{const s=S.settings||{};return [s.hotel,s.hotelAddr].filter(Boolean).join(', ')};
+const navLinks=q=>`<a class="btn" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(q)}" target="_blank" rel="noopener">Google Maps</a><a class="btn alt" href="https://waze.com/ul?q=${encodeURIComponent(q)}&navigate=yes" target="_blank" rel="noopener">Waze</a>`;
+function renderInfo(){const s=S.settings||{},q=hotelQ();$('#hAddr').textContent=s.hotelAddr||'Completează adresa hotelului în Setări';$('#hName').textContent=s.hotel||'';
+  $('#hNav').innerHTML=q?navLinks(q)+'<button type="button" class="btn alt" id="hCopy">Copiază adresa</button>':'';
+  $('#mHotel').innerHTML=q?navLinks(q).replace('>Google Maps<','>Spre hotel, Google Maps<').replace('>Waze<','>Spre hotel, Waze<'):'';$('#tips').innerHTML=TIPS.map(t=>`<li>${t}</li>`).join('')}
 /* ----- vremea (Open-Meteo, fără cont) ----- */
 const WX_PLACES=[['București',44.43,26.10],['Ruse',43.85,25.97],['Balcani (V. Tărnovo)',43.08,25.62],['Vama Kapıkule',41.72,26.32],['Istanbul',41.01,28.98]];
 const WXI={sun:'<circle cx="12" cy="12" r="4.2" fill="currentColor"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>',
@@ -714,6 +718,7 @@ $('#fCar').onsubmit=e=>{e.preventDefault();const d=$('#cDrv').value;if(!d||!stor
 $('#fPlan').onsubmit=e=>{e.preventDefault();if(!store)return;store.put('plan',uid(),{date:$('#pDate').value,time:$('#pTime').value,title:$('#pTitle').value.trim(),note:$('#pNote').value.trim()});$('#pTitle').value='';$('#pNote').value='';$('#pTime').value=''};
 $('#fPlace').onsubmit=e=>{e.preventDefault();if(!store)return;store.put('places',uid(),{name:$('#lName').value.trim(),cat:$('#lCat').value,note:$('#lNote').value.trim()});$('#lName').value='';$('#lNote').value=''};
 $('#phQ').oninput=renderPhr;
+$('#hNav').onclick=e=>{if(e.target.id!=='hCopy')return;const t=e.target;navigator.clipboard?.writeText((S.settings||{}).hotelAddr||'').then(()=>{t.textContent='Copiat';setTimeout(()=>t.textContent='Copiază adresa',1500)},()=>{})};
 $('#fSet').oninput=e=>{setDirty=true;const t=e.target,d=t.dataset;if(d.pi)draftPeople[+d.pi].name=t.value;if(d.pf)draftPeople[+d.pf].family=t.value;if(d.pk)draftPeople[+d.pk].kid=t.checked};
 $('#fSet').onchange=e=>{const d=e.target.dataset;if(d.pk){setDirty=true;draftPeople[+d.pk].kid=e.target.checked}};
 $('#addP').onclick=()=>{setDirty=true;draftPeople.push({id:'p'+uid(),name:''});drawPeople();$('#sPeople').lastElementChild.querySelector('input').focus()};
