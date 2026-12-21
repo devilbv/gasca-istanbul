@@ -38,7 +38,7 @@ Gata: trimite în grup linkul `https://istanbul.webventure.digital` și codul.
 
 ## Utile
 
-- Backup: `docker cp gasca-istanbul:/data/db.json ./backup-$(date +%F).json`
+- Backup (date + poze): `docker cp gasca-istanbul:/data ./backup-$(date +%F)`
 - Actualizare aplicație: înlocuiești `public/index.html`, apoi `docker compose up -d --build` (datele rămân în volum).
 - Oprire după excursie: `docker compose down` (datele rămân) sau `docker compose down -v` (șterge și datele).
 
@@ -58,3 +58,10 @@ cd /opt/gasca-istanbul && git pull && docker compose up -d --build
 ```
 
 `.env` (codul grupului) și datele (volumul Docker) nu sunt în repo și nu sunt atinse de `git pull`.
+
+## Ce face aplicația
+
+- Program, Grup (anunțuri cu „Sunt aici”, sondaje cu un vot pe familie, telefoane), Mașini, Hartă (convoiul live), Bani (solduri pe familie), Locuri, Poze, Fraze, Info, Setări.
+- Butonul roșu ₺: convertor lire ↔ lei ↔ euro, după cursul din Setări.
+- Merge și fără internet: aplicația și ultimele date rămân în telefon, iar ce adaugi offline se trimite când revine internetul. Pozele și harta nouă au nevoie de internet.
+- Pozele se micșorează în telefon înainte de urcare (max 1600 px, fără date GPS) și stau în volumul Docker, în `/data/photos`.

@@ -13,10 +13,15 @@ const PUBLIC_DIR = path.join(__dirname, 'public');
 const GROUP_CODE = (process.env.GROUP_CODE || '').trim();          // gol = fără cod
 const ORIGINS = (process.env.ALLOWED_ORIGINS || '').split(',').map(s => s.trim()).filter(Boolean); // gol = aceeași adresă + orice
 const MAX_BODY = 64 * 1024, MAX_ITEMS = 5000;
+const PHOTO_DIR = path.join(DATA_DIR, 'photos');
+const MAX_PHOTO = 6 * 1024 * 1024, MAX_PHOTO_FILES = 6000, MAX_PHOTO_BYTES = 4 * 1024 * 1024 * 1024;
 const KEY = /^[A-Za-z0-9_-]{1,64}$/;
 
 // ---------- date ----------
 fs.mkdirSync(DATA_DIR, { recursive: true });
+fs.mkdirSync(PHOTO_DIR, { recursive: true });
+let photoFiles = 0, photoBytes = 0;
+for (const f of fs.readdirSync(PHOTO_DIR)) { try { photoBytes += fs.statSync(path.join(PHOTO_DIR, f)).size; photoFiles++; } catch (e) {} }
 let db = {};
 if (fs.existsSync(DB_FILE)) {
   try { db = JSON.parse(fs.readFileSync(DB_FILE, 'utf8')); } catch (e) { console.error('db.json stricat, îl păstrez ca db.broken.json'); fs.copyFileSync(DB_FILE, DB_FILE + '.broken.json'); db = {}; }
@@ -63,11 +68,11 @@ function okCode(req, url) {
   const a = crypto.createHash('sha256').update(got).digest(), b = crypto.createHash('sha256').update(GROUP_CODE).digest();
   return crypto.timingSafeEqual(a, b);
 }
-function readBody(req) {
+function readBody(req, max = MAX_BODY, raw = false) {
   return new Promise((resolve, reject) => {
     let size = 0; const chunks = [];
-    req.on('data', c => { size += c.length; if (size > MAX_BODY) { reject(new Error('too_large')); req.destroy(); } else chunks.push(c); });
-    req.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
+    req.on('data', c => { size += c.length; if (size > max) { reject(new Error('too_large')); req.destroy(); } else chunks.push(c); });
+    req.on('end', () => { const b = Buffer.concat(chunks); resolve(raw ? b : b.toString('utf8')); });
     req.on('error', reject);
   });
 }
@@ -79,7 +84,7 @@ function serveStatic(req, res, url) {
   if (!file.startsWith(PUBLIC_DIR + path.sep)) { res.writeHead(403); return res.end(); }
   fs.readFile(file, (err, buf) => {
     if (err) { res.writeHead(404); return res.end('Not found'); }
-    res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream', 'Cache-Control': p === '/index.html' || p === '/config.js' ? 'no-cache' : 'public, max-age=3600', 'X-Content-Type-Options': 'nosniff' });
+    res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream', 'Cache-Control': ['/index.html', '/config.js', '/sw.js', '/manifest.webmanifest'].includes(p) ? 'no-cache' : 'public, max-age=3600', 'X-Content-Type-Options': 'nosniff' });
     res.end(buf);
   });
 }
@@ -90,7 +95,7 @@ const server = http.createServer(async (req, res) => {
   if (req.method === 'OPTIONS') { res.writeHead(204); return res.end(); }
   if (!url.pathname.startsWith('/api/')) return serveStatic(req, res, url);
 
-  if (url.pathname === '/api/health') return send(res, 200, { ok: true, items: count(), clients: clients.size });
+  if (url.pathname === '/api/health') return send(res, 200, { ok: true, items: count(), clients: clients.size, photos: Math.floor(photoFiles / 2), photoMB: Math.round(photoBytes / 1048576) });
   if (!okCode(req, url)) return send(res, 401, { error: 'cod_gresit' });
 
   if (url.pathname === '/api/items' && req.method === 'GET') return send(res, 200, all());
@@ -101,6 +106,39 @@ const server = http.createServer(async (req, res) => {
     clients.add(res);
     req.on('close', () => clients.delete(res));
     return;
+  }
+
+
+  // ---------- poze ----------
+  const ph = url.pathname.match(/^\/api\/photos\/([A-Za-z0-9_-]{1,64})(?:\/(full|thumb))?$/);
+  if (ph) {
+    const [id, kind] = [ph[1], ph[2]];
+    const file = k => path.join(PHOTO_DIR, id + '_' + k + '.jpg');
+    if (req.method === 'GET' && kind) {
+      return fs.stat(file(kind), (err, st) => {
+        if (err) { res.writeHead(404); return res.end(); }
+        res.writeHead(200, { 'Content-Type': 'image/jpeg', 'Content-Length': st.size, 'Cache-Control': 'private, max-age=31536000, immutable', 'X-Content-Type-Options': 'nosniff' });
+        fs.createReadStream(file(kind)).pipe(res);
+      });
+    }
+    if (req.method === 'PUT' && kind) {
+      let buf;
+      try { buf = await readBody(req, MAX_PHOTO, true); } catch (e) { return send(res, 413, { error: 'poza_prea_mare' }); }
+      if (buf.length < 4 || buf[0] !== 0xFF || buf[1] !== 0xD8 || buf[2] !== 0xFF) return send(res, 415, { error: 'doar_jpeg' });
+      let old = 0; try { old = fs.statSync(file(kind)).size; } catch (e) {}
+      if (!old && photoFiles >= MAX_PHOTO_FILES) return send(res, 507, { error: 'prea_multe_poze' });
+      if (photoBytes - old + buf.length > MAX_PHOTO_BYTES) return send(res, 507, { error: 'spatiu_plin' });
+      fs.writeFileSync(file(kind), buf);
+      photoBytes += buf.length - old; if (!old) photoFiles++;
+      return send(res, 200, { ok: true });
+    }
+    if (req.method === 'DELETE' && !kind) {
+      for (const k of ['full', 'thumb']) { try { const sz = fs.statSync(file(k)).size; fs.unlinkSync(file(k)); photoBytes -= sz; photoFiles--; } catch (e) {} }
+      if (db.photos) { delete db.photos[id]; if (!Object.keys(db.photos).length) delete db.photos; save(); }
+      broadcast({ type: 'del', col: 'photos', id });
+      return send(res, 200, { ok: true });
+    }
+    return send(res, 405, { error: 'metoda' });
   }
 
   const m = url.pathname.match(/^\/api\/items\/([^/]+)\/([^/]+)$/);
