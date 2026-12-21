@@ -247,7 +247,9 @@ h2{font-size:24px;margin-bottom:10px}h3{font-size:18px;margin-bottom:8px}
 <section class="v" id="v-setari">
   <h2>Setări excursie</h2>
   <p class="mute" style="margin-top:0">Ce schimbi aici se vede la toată gașca.</p>
-  <form id="fSet" class="grid">
+  <form id="fAdmin" class="card sec grid" hidden><h3 style="margin:0">Setările le schimbă organizatorul</h3><p class="mute" style="margin:0">Le poți vedea, dar pentru a le salva ai nevoie de codul organizatorului.</p><div class="row"><input id="admIn" autocomplete="off" aria-label="Codul organizatorului" placeholder="Codul organizatorului" style="flex:1 1 180px"><button class="btn" type="submit">Deblochează</button></div><span class="mute" id="admMsg" role="status"></span></form>
+  <p class="mute sec" id="admOn" hidden>Ești organizator pe acest telefon. <button type="button" class="x" id="admOff" style="font-size:15px;width:auto;padding:0 4px;text-decoration:underline">Blochează din nou</button></p>
+  <form id="fSet" class="grid"><fieldset id="setFields" style="border:0;padding:0;margin:0;min-width:0;display:grid;gap:10px">
     <div class="card grid">
       <div><label for="sName">Numele excursiei</label><input id="sName"></div>
       <div class="row">
@@ -267,7 +269,7 @@ h2{font-size:24px;margin-bottom:10px}h3{font-size:18px;margin-bottom:8px}
     <div class="card"><h3>Gașca</h3><p class="mute" style="margin-top:0">Familie = numele comun după care se fac soldurile. Copiii nu intră implicit la împărțirea cheltuielilor; îi poți bifa la o cheltuială anume.</p><div class="grid" id="sPeople"></div><button type="button" class="btn alt" id="addP" style="margin-top:10px">+ Încă un om</button></div>
     <button class="btn" type="submit">Salvează setările</button>
     <span id="sMsg" class="mute" role="status"></span>
-  </form>
+  </fieldset></form>
 </section>
 
 </main>
@@ -335,6 +337,7 @@ header h1{font-family:var(--disp);font-weight:800;font-size:clamp(44px,12vw,76px
 .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpis .kme{grid-column:1/-1;order:-1;background:var(--deep);color:#fff}.kpis .kme .mute{color:#c8d3ff}.kpis .kme b{font-size:44px}.kpis .kme b.p{color:#5fe0b5}.kpis .kme b.n{color:#ff9b97}
 @media(min-width:820px){.kpis{grid-template-columns:2fr 1fr 1fr}.kpis .kme{grid-column:auto}}
 #more{z-index:17}
+#fAdmin[hidden],#admOn[hidden]{display:none}
 @media(max-width:599px){header h1{font-size:clamp(40px,11.5vw,52px)}.meta{gap:18px;margin-top:10px}.meta b{font-size:20px}.me{margin-top:12px;gap:8px}.me select{max-width:58vw;min-height:40px;padding-block:6px}.cd{font-size:15px}}
 </style>
 <style>#lock{position:fixed;inset:0;z-index:20;background:var(--deep);color:#fff;display:grid;place-items:center;padding:16px}#lock[hidden]{display:none}#lock form{width:min(100%,360px);display:grid;gap:12px}#lock h2{font-size:44px;font-family:var(--disp);font-weight:800}#lock p{margin:0;color:#c8d3ff}</style>
@@ -384,20 +387,21 @@ function apiStore(base){
   const snap=ls.get('snap',null);if(snap){for(const c in snap)for(const id in snap[c])colOf(c).set(id,snap[c][id]);outbox.forEach(apply);loaded=true}
   function status(){const n=outbox.length,el=$('#net');el.hidden=online&&!n;el.textContent=(online?'':'Fără internet: vezi ultimele date salvate')+(n?(online?'':'. ')+n+(n===1?' modificare așteaptă':' modificări așteaptă')+' internetul':'')}
   async function req(method,url,body,raw){
-    const r=await fetch(base+url,{method,headers:{'Content-Type':raw?'image/jpeg':'application/json','X-Group-Code':code()},body:raw||(body?JSON.stringify({data:body}):undefined)});
+    const r=await fetch(base+url,{method,headers:{'Content-Type':raw?'image/jpeg':'application/json','X-Group-Code':code(),'X-Admin-Code':ls.get('admin','')},body:raw||(body?JSON.stringify({data:body}):undefined)});
     if(r.status===401){askCode();throw new Error('cod')}
     if(!r.ok){let m='eroare '+r.status;try{m=(await r.json()).error||m}catch(e){}throw new Error(m)}
     return r.json();
   }
   const isNet=e=>e instanceof TypeError;
+  let resync=false;
   async function flush(){
     if(flushing)return;flushing=true;
     try{while(outbox.length){const o=outbox[0];
-        try{await req(o.m,'/api/items/'+enc(o.c)+'/'+enc(o.id),o.m==='PUT'?o.d:undefined)}catch(e){if(isNet(e)||e.message==='cod')throw e;werr(e)}
+        try{await req(o.m,'/api/items/'+enc(o.c)+'/'+enc(o.id),o.m==='PUT'?o.d:undefined)}catch(e){if(isNet(e)||e.message==='cod')throw e;werr(e);resync=true}
         outbox.shift();ls.set('outbox',outbox)}
       online=true}
     catch(e){if(isNet(e))online=false}
-    finally{flushing=false;status()}
+    finally{flushing=false;status();if(resync&&!outbox.length){resync=false;setTimeout(loadAll,0)}}
   }
   async function loadAll(){
     await flush();
@@ -435,7 +439,8 @@ function apiStore(base){
     api:{url:(id,k)=>base+'/api/photos/'+enc(id)+'/'+k+'?code='+enc(code()),
       up:(id,k,blob)=>req('PUT','/api/photos/'+enc(id)+'/'+k,null,blob),
       delPhoto:id=>req('DELETE','/api/photos/'+enc(id)).then(()=>{colOf('photos').delete(id);emit('photos');saveSnap()}),
-      online:()=>online&&navigator.onLine!==false}
+      online:()=>online&&navigator.onLine!==false,
+      admin:async()=>{try{return await req('GET','/api/admin')}catch(e){return null}}}
   };
 }
 function warn(t){const b=$('#banner');b.textContent=t;b.style.display='block'}
@@ -602,7 +607,9 @@ async function uploadPhotos(files){const api=store&&store.api,msg=$('#phMsg');if
   let ok=0,bad=0;for(const [i,f] of [...files].entries()){msg.textContent='Se încarcă '+(i+1)+' din '+files.length+'…';
     try{const id=uid(),full=await shrink(f,1600,.82),th=await shrink(f,480,.7);await api.up(id,'full',full.b);await api.up(id,'thumb',th.b);store.put('photos',id,{by:me||null,at:Date.now(),w:full.w,h:full.h});ok++}catch(e){bad++;console.log(e)}}
   msg.textContent=ok+(ok===1?' poză încărcată':' poze încărcate')+(bad?' · '+bad+' nu s-au putut încărca':'');$('#phFile').value=''}
-let setDirty=false,draftPeople=null;
+let setDirty=false,draftPeople=null,adminOk=true,adminReq=false;
+async function checkAdmin(){const r=store&&store.api?await store.api.admin():{required:false,ok:true};if(!r)return;adminReq=r.required;adminOk=r.ok;renderAdmin();return r}
+function renderAdmin(){$('#fAdmin').hidden=adminOk;$('#admOn').hidden=!(adminOk&&adminReq);$('#setFields').disabled=!adminOk;$('#addP').hidden=!adminOk}
 function renderSet(){
   if(setDirty)return;const s=S.settings||{};
   $('#sName').value=s.name||'';$('#sStart').value=s.start||'';$('#sEnd').value=s.end||'';$('#sHotel').value=s.hotel||'';$('#sAddr').value=s.hotelAddr||'';$('#sTry').value=s.rates?.TRY??'';$('#sEur').value=s.rates?.EUR??'';
@@ -669,7 +676,9 @@ $('#phQ').oninput=renderPhr;
 $('#fSet').oninput=e=>{setDirty=true;const t=e.target,d=t.dataset;if(d.pi)draftPeople[+d.pi].name=t.value;if(d.pf)draftPeople[+d.pf].family=t.value;if(d.pk)draftPeople[+d.pk].kid=t.checked};
 $('#fSet').onchange=e=>{const d=e.target.dataset;if(d.pk){setDirty=true;draftPeople[+d.pk].kid=e.target.checked}};
 $('#addP').onclick=()=>{setDirty=true;draftPeople.push({id:'p'+uid(),name:''});drawPeople();$('#sPeople').lastElementChild.querySelector('input').focus()};
-$('#fSet').onsubmit=e=>{e.preventDefault();if(!store)return;
+$('#fAdmin').onsubmit=async e=>{e.preventDefault();ls.set('admin',$('#admIn').value.trim());const r=await checkAdmin();$('#admMsg').textContent=r&&!r.ok?'Codul nu e bun.':'';if(r&&r.ok)$('#admIn').value=''};
+$('#admOff').onclick=()=>{ls.set('admin','');checkAdmin()};
+$('#fSet').onsubmit=e=>{e.preventDefault();if(!store||!adminOk)return;
   const s={...(S.settings||{}),name:$('#sName').value.trim(),start:$('#sStart').value,end:$('#sEnd').value,hotel:$('#sHotel').value.trim(),hotelAddr:$('#sAddr').value.trim(),rates:{TRY:+$('#sTry').value||0.093,EUR:+$('#sEur').value||5.3},people:draftPeople.filter(p=>p.name.trim()).map(p=>({id:p.id,name:p.name.trim(),family:(p.family||'').trim(),kid:!!p.kid}))};
   setDirty=false;store.putDoc('trip/settings',s);$('#sMsg').textContent='Salvat.';setTimeout(()=>$('#sMsg').textContent='',2500)};
 
@@ -690,6 +699,7 @@ function attach(st){
   st.watch('phones',l=>{S.phones=l;if(!editPhone)renderGrup()});
   st.watch('pos',l=>{S.pos=l;renderHarta()});
   st.watch('photos',l=>{S.photos=l;renderPoze()});
+  checkAdmin();
 }
 (()=>{
   const C=window.APP_CONFIG||{};

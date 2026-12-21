@@ -11,6 +11,7 @@ const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
 const DB_FILE = path.join(DATA_DIR, 'db.json');
 const PUBLIC_DIR = path.join(__dirname, 'public');
 const GROUP_CODE = (process.env.GROUP_CODE || '').trim();          // gol = fără cod
+const ADMIN_CODE = (process.env.ADMIN_CODE || '').trim();          // codul organizatorului pentru Setări; gol = oricine
 const ORIGINS = (process.env.ALLOWED_ORIGINS || '').split(',').map(s => s.trim()).filter(Boolean); // gol = aceeași adresă + orice
 const MAX_BODY = 64 * 1024, MAX_ITEMS = 5000;
 const PHOTO_DIR = path.join(DATA_DIR, 'photos');
@@ -54,7 +55,7 @@ function cors(req, res) {
     res.setHeader('Access-Control-Allow-Origin', o);
     res.setHeader('Vary', 'Origin');
     res.setHeader('Access-Control-Allow-Methods', 'GET,PUT,DELETE,OPTIONS');
-    res.setHeader('Access-Control-Allow-Headers', 'Content-Type,X-Group-Code');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type,X-Group-Code,X-Admin-Code');
     res.setHeader('Access-Control-Max-Age', '86400');
   }
 }
@@ -68,6 +69,13 @@ function okCode(req, url) {
   const a = crypto.createHash('sha256').update(got).digest(), b = crypto.createHash('sha256').update(GROUP_CODE).digest();
   return crypto.timingSafeEqual(a, b);
 }
+function okAdmin(req) {
+  if (!ADMIN_CODE) return true;
+  const got = String(req.headers['x-admin-code'] || '');
+  const a = crypto.createHash('sha256').update(got).digest(), b = crypto.createHash('sha256').update(ADMIN_CODE).digest();
+  return crypto.timingSafeEqual(a, b);
+}
+const ADMIN_COLS = new Set(['trip']);   // ce poate schimba doar organizatorul
 function readBody(req, max = MAX_BODY, raw = false) {
   return new Promise((resolve, reject) => {
     let size = 0; const chunks = [];
@@ -99,6 +107,7 @@ const server = http.createServer(async (req, res) => {
   if (!okCode(req, url)) return send(res, 401, { error: 'cod_gresit' });
 
   if (url.pathname === '/api/items' && req.method === 'GET') return send(res, 200, all());
+  if (url.pathname === '/api/admin' && req.method === 'GET') return send(res, 200, { required: !!ADMIN_CODE, ok: okAdmin(req) });
 
   if (url.pathname === '/api/events' && req.method === 'GET') {
     res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store', 'Connection': 'keep-alive', 'X-Accel-Buffering': 'no' });
@@ -145,6 +154,7 @@ const server = http.createServer(async (req, res) => {
   if (m) {
     const [col, id] = [m[1], m[2]];
     if (!KEY.test(col) || !KEY.test(id)) return send(res, 400, { error: 'cheie_invalida' });
+    if (ADMIN_COLS.has(col) && req.method !== 'GET' && !okAdmin(req)) return send(res, 403, { error: 'doar organizatorul poate schimba setările' });
     if (req.method === 'PUT') {
       let body;
       try { body = JSON.parse(await readBody(req)); } catch (e) { return send(res, e.message === 'too_large' ? 413 : 400, { error: e.message === 'too_large' ? 'prea_mare' : 'json_invalid' }); }
@@ -165,7 +175,7 @@ const server = http.createServer(async (req, res) => {
   send(res, 404, { error: 'nu_exista' });
 });
 
-server.listen(PORT, () => console.log(`Gașca la Istanbul pe :${PORT} · cod grup: ${GROUP_CODE ? 'da' : 'nu'} · ${count()} înregistrări`));
+server.listen(PORT, () => console.log(`Gașca la Istanbul pe :${PORT} · cod grup: ${GROUP_CODE ? 'da' : 'nu'} · cod organizator: ${ADMIN_CODE ? 'da' : 'nu'} · ${count()} înregistrări`));
 for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => { clearTimeout(saveTimer); saveNow(); process.exit(0); });
 
 function seed() {
