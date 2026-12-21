@@ -2,7 +2,7 @@
 <html lang="ro">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gașca la Istanbul</title>
 <meta name="theme-color" content="#0e2565">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="description" content="Aplicație de grup pentru o excursie cu mașinile la Istanbul: cheltuieli comune împărțite automat cu calcul cine cui datorează, echipajele mașinilor cu checklist de acte pentru drum, program pe zile, locuri salvate cu link în hartă, fraze în turcă și informații utile. Seamănă cu Splitwise plus un ghid de călătorie, în albastru de Iznik cu turcoaz și roșu.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f4f6fb,#0b1330);--card:light-dark(#ffffff,#14204a);--ink:light-dark(#0e1a3d,#eef2ff);--mute:light-dark(#56618a,#a9b4dc);--line:light-dark(#dde3f2,#26346a);--blue:#1d3fa6;--deep:#0e2565;--tq:#14a39a;--red:#d8322f;--pos:light-dark(#0b8a5f,#4fd1a0);--neg:light-dark(#c42a27,#ff7b78)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -58,11 +58,12 @@ nav a.on{background:#fff;color:var(--blue)}
 <header>
   <div class="wrap">
     <h1 id="tName">Gașca la Istanbul</h1>
-    <p id="tDates">13 oameni · cu mașinile</p>
-    <div class="me"><span>Eu sunt</span><select id="meSel" aria-label="Cine ești"></select><span id="cd" class="cd" hidden></span></div>
+    <div class="meta" id="tMeta"></div>
+    <div class="me"><label for="meSel">Eu sunt</label><select id="meSel"></select><span id="cd" class="cd" hidden></span></div>
   </div>
 </header>
-<nav><div class="wrap" id="tabs"></div></nav>
+<nav id="topnav"><div class="wrap" id="tabs"></div></nav>
+<nav id="bbar" aria-label="Meniu"><a href="#program" data-v="program"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Program</a><a href="#grup" data-v="grup"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.3"/><path d="M2.8 20c.8-3.5 3.3-5.4 6.2-5.4s5.4 1.9 6.2 5.4"/><circle cx="17.2" cy="9" r="2.6"/><path d="M16.5 14.4c2.6-.1 4.4 1.5 5 4.3"/></svg>Grup</a><a href="#bani" data-v="bani" class="mid"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2.2"/><path d="M3 10h18"/><circle cx="16.5" cy="14.5" r="1.3"/></svg>Bani</a><a href="#harta" data-v="harta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.8-6-6.8-11.3a6.8 6.8 0 0 1 13.6 0C18.8 15 12 21 12 21z"/><circle cx="12" cy="9.7" r="2.4"/></svg>Hartă</a><button type="button" id="moreBtn" aria-expanded="false" aria-controls="more"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg>Mai mult</button></nav><div id="more" hidden><div class="mgrid"><a href="#masini" data-v="masini"><b>Mașini</b><span>echipaje și acte</span></a><a href="#locuri" data-v="locuri"><b>Locuri</b><span>ce vrem să vedem</span></a><a href="#poze" data-v="poze"><b>Poze</b><span>galeria grupului</span></a><a href="#fraze" data-v="fraze"><b>Fraze</b><span>turca de zi cu zi</span></a><a href="#info" data-v="info"><b>Info</b><span>hotel, urgențe</span></a><a href="#setari" data-v="setari"><b>Setări</b><span>oameni, curs, date</span></a></div></div>
 <div id="banner"></div>
 <style>#net{background:#f2c14e;color:#2b2100;padding:8px 16px;font-size:14px;font-weight:500}#net[hidden]{display:none}
 #pin{background:var(--card);border-bottom:1px solid var(--line)}#pin[hidden]{display:none}#pin .wrap{display:flex;gap:10px;align-items:center;padding-top:10px;padding-bottom:10px;flex-wrap:wrap}#pin .tx{flex:1 1 220px}#pin b{display:block}
@@ -103,12 +104,11 @@ h2{font-size:24px;margin-bottom:10px}h3{font-size:18px;margin-bottom:8px}
   <div class="kpis">
     <div class="card"><span class="mute">Cheltuit în total</span><b id="kTot">0 lei</b></div>
     <div class="card"><span class="mute">Media pe adult</span><b id="kAvg">0 lei</b></div>
-    <div class="card"><span class="mute">Soldul familiei mele</span><b id="kMe">—</b></div>
+    <div class="card kme"><span class="mute">Soldul familiei mele</span><b id="kMe">—</b></div>
   </div>
   <div class="two">
     <div>
-      <div class="card sec">
-        <h2>Adaugă o cheltuială</h2>
+      <details class="add sec" id="addExp"><summary>Adaugă o cheltuială comună</summary>
         <form id="fExp" class="grid">
           <div><label for="eDesc">Ce s-a plătit</label><input id="eDesc" required placeholder="Cină în Kadıköy, benzină, bilete…"></div>
           <div class="row">
@@ -121,9 +121,9 @@ h2{font-size:24px;margin-bottom:10px}h3{font-size:18px;margin-bottom:8px}
             <div class="row" id="eQuick" style="margin-bottom:8px"></div>
             <div class="row" id="eSplit"></div>
           </div>
-          <button class="btn" type="submit">Adaugă</button>
+          <button class="btn" type="submit">Adaugă cheltuiala</button>
         </form>
-      </div>
+      </details>
       <div class="card sec"><h2>Cine cui dă</h2><div id="settle"></div></div>
     </div>
     <div>
@@ -138,8 +138,7 @@ h2{font-size:24px;margin-bottom:10px}h3{font-size:18px;margin-bottom:8px}
   <h2>Echipajele</h2>
   <p class="mute" style="margin-top:0">Fiecare mașină își bifează actele. Checklistul se vede la toți, ca să știe toată lumea cine e gata de plecare.</p>
   <div class="cars" id="cars"></div>
-  <div class="card sec" style="margin-top:16px">
-    <h3>Adaugă o mașină</h3>
+  <details class="add sec" id="addCar"><summary>Adaugă o mașină</summary>
     <form id="fCar" class="grid">
       <div class="row">
         <div style="flex:1 1 180px"><label for="cDrv">Șofer</label><select id="cDrv"></select></div>
@@ -149,7 +148,7 @@ h2{font-size:24px;margin-bottom:10px}h3{font-size:18px;margin-bottom:8px}
       <div><label>Pasageri</label><div class="row" id="cPass"></div></div>
       <button class="btn" type="submit">Adaugă mașina</button>
     </form>
-  </div>
+  </details>
   <div class="card sec">
     <h3>Pe drum</h3>
     <div id="road"></div>
@@ -159,8 +158,7 @@ h2{font-size:24px;margin-bottom:10px}h3{font-size:18px;margin-bottom:8px}
 <section class="v" id="v-program">
   <h2>Program pe zile</h2>
   <div id="plan"></div>
-  <div class="card sec" style="margin-top:16px">
-    <h3>Adaugă în program</h3>
+  <details class="add sec" id="addPlan"><summary>Adaugă în program</summary>
     <form id="fPlan" class="grid">
       <div class="row">
         <div style="flex:1 1 150px"><label for="pDate">Ziua</label><input id="pDate" type="date" required></div>
@@ -168,9 +166,9 @@ h2{font-size:24px;margin-bottom:10px}h3{font-size:18px;margin-bottom:8px}
       </div>
       <div><label for="pTitle">Ce facem</label><input id="pTitle" required placeholder="Croazieră pe Bosfor de la Eminönü"></div>
       <div><label for="pNote">Detalii (punct de întâlnire, bilete)</label><input id="pNote"></div>
-      <button class="btn" type="submit">Adaugă</button>
+      <button class="btn" type="submit">Adaugă în program</button>
     </form>
-  </div>
+  </details>
 </section>
 
 <section class="v" id="v-grup">
@@ -184,7 +182,7 @@ h2{font-size:24px;margin-bottom:10px}h3{font-size:18px;margin-bottom:8px}
         <div id="notes" style="margin-top:8px"></div></div>
       <div class="card sec"><h2>Sondaje</h2><p class="mute" style="margin-top:0">Fiecare familie are un vot. Votul se poate schimba.</p>
         <div id="polls"></div>
-        <details style="margin-top:12px"><summary style="cursor:pointer;font-weight:500">Sondaj nou</summary>
+        <details class="add" style="margin-top:8px;padding:0;box-shadow:none"><summary>Sondaj nou</summary>
           <form id="fPoll" class="grid" style="margin-top:10px"><input id="qText" required placeholder="Unde mâncăm diseară?" aria-label="Întrebarea"><textarea id="qOpts" rows="3" required placeholder="O variantă pe rând" aria-label="Variante"></textarea><button class="btn" type="submit">Pornește sondajul</button></form></details></div>
     </div>
     <div class="card sec"><h2>Telefoane</h2><p class="mute" style="margin-top:0">Apasă pe număr ca să suni. Oricine poate completa sau schimba un număr.</p><div id="agenda"></div></div>
@@ -192,7 +190,7 @@ h2{font-size:24px;margin-bottom:10px}h3{font-size:18px;margin-bottom:8px}
 </section>
 
 <section class="v" id="v-harta">
-  <style>#map{height:min(62vh,520px);border-radius:16px;border:1px solid var(--line);background:var(--line);z-index:0}.carpin{background:var(--red);color:#fff;border-radius:99px;padding:3px 10px;font:700 13px Rubik,sans-serif;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.35);transform:translate(-50%,-50%);display:inline-block}.carpin.old{background:#7a8199}.medot{width:16px;height:16px;border-radius:50%;background:#2f7bff;border:3px solid #fff;box-shadow:0 0 0 2px #2f7bff55}</style>
+  <style>#map{height:min(62vh,520px);border-radius:16px;border:1px solid var(--line);background:var(--line);z-index:0}.carpin{background:var(--red);color:#fff;border-radius:99px;padding:3px 10px;font:700 14px 'Barlow Condensed',sans-serif;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.35);transform:translate(-50%,-50%);display:inline-block}.carpin.old{background:#7a8199}.medot{width:16px;height:16px;border-radius:50%;background:#2f7bff;border:3px solid #fff;box-shadow:0 0 0 2px #2f7bff55}</style>
   <h2>Convoiul pe hartă</h2>
   <div class="card sec"><div class="row"><div style="flex:1 1 200px"><label for="mCar">Sunt în mașina</label><select id="mCar"></select></div><button class="btn" id="mShare" style="flex:1 1 200px;align-self:flex-end"></button></div>
   <p class="mute" id="mNote" style="margin:10px 0 0">Poziția se trimite cât timp aplicația e deschisă pe ecran. Ajunge un singur telefon pe mașină.</p></div>
@@ -216,17 +214,16 @@ h2{font-size:24px;margin-bottom:10px}h3{font-size:18px;margin-bottom:8px}
   <h2>Locuri salvate</h2>
   <div class="row" id="catF" style="margin-bottom:12px"></div>
   <div class="card" id="places"></div>
-  <div class="card sec" style="margin-top:16px">
-    <h3>Adaugă un loc</h3>
+  <details class="add sec" id="addPlace"><summary>Adaugă un loc</summary>
     <form id="fPlace" class="grid">
       <div class="row">
         <div style="flex:2 1 200px"><label for="lName">Nume</label><input id="lName" required placeholder="Çiya Sofrası"></div>
         <div style="flex:1 1 140px"><label for="lCat">Tip</label><select id="lCat"><option>Mâncare</option><option>De văzut</option><option>Cumpărături</option><option>Seara</option><option>Parcare</option><option>Altele</option></select></div>
       </div>
       <div><label for="lNote">Notă</label><input id="lNote" placeholder="Recomandat de Andrei, rezervare pentru 13"></div>
-      <button class="btn" type="submit">Salvează</button>
+      <button class="btn" type="submit">Salvează locul</button>
     </form>
-  </div>
+  </details>
 </section>
 
 <section class="v" id="v-fraze">
@@ -275,7 +272,72 @@ h2{font-size:24px;margin-bottom:10px}h3{font-size:18px;margin-bottom:8px}
 
 </main>
 
-<style>#lock{position:fixed;inset:0;z-index:20;background:var(--deep);color:#fff;display:grid;place-items:center;padding:16px}#lock[hidden]{display:none}#lock form{width:min(100%,360px);display:grid;gap:12px}#lock h2{font-size:28px}#lock p{margin:0;color:#c8d3ff}</style>
+<style>
+/* ---------- design: faianță de Iznik + semnalizare de vapor ---------- */
+:root{--bg:light-dark(#f4f6fb,#0a1230);--card:light-dark(#ffffff,#121c44);--ink:light-dark(#0f1a3e,#eef2ff);--mute:light-dark(#5b6588,#a7b2da);--line:light-dark(#e1e6f2,#24326a);--blue:#1f3e9c;--deep:#0d1b4c;--tq:#14a39a;--red:#c8312b;--disp:'Barlow Condensed','Arial Narrow',sans-serif}
+body{font:17px/1.5 Barlow,system-ui,sans-serif}
+h1,h2,h3,.disp{font-family:var(--disp);letter-spacing:.005em}
+h2{font-size:32px;font-weight:700;margin-bottom:12px}h3{font-size:21px;font-weight:700}
+.mute{font-size:15px}
+.btn{font-weight:600;border-radius:12px}.btn.alt{border-width:1.5px}
+input,select,textarea{border-radius:12px;border-color:var(--line)}
+.card{border:0;border-radius:18px;box-shadow:0 1px 0 var(--line)}
+main.wrap{padding:24px 16px calc(120px + env(safe-area-inset-bottom))}@media(min-width:900px){main.wrap{padding-bottom:110px}}
+/* antet */
+header{min-height:max(410px,104vw)}
+@media(min-width:600px){header{min-height:440px}}@media(min-width:801px){header{min-height:min(48vw,540px)}}
+header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:16px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='16' viewBox='0 0 32 16'%3E%3Crect width='32' height='16' fill='%231f3e9c'/%3E%3Cpath d='M16 1.5c1.8 3.4 2.6 4.6 6.5 6.5-3.9 1.9-4.7 3.1-6.5 6.5-1.8-3.4-2.6-4.6-6.5-6.5 3.9-1.9 4.7-3.1 6.5-6.5z' fill='%23f6f8fc'/%3E%3Ccircle cx='16' cy='8' r='1.9' fill='%23c8312b'/%3E%3Cpath d='M0 3.5a4.5 4.5 0 0 1 0 9zM32 3.5a4.5 4.5 0 0 0 0 9z' fill='%2314a39a'/%3E%3C/svg%3E") repeat-x center/auto 16px;z-index:1}
+header{border-bottom:0}header .wrap{padding-bottom:36px}
+header h1{font-family:var(--disp);font-weight:800;font-size:clamp(44px,12vw,76px);line-height:.92;letter-spacing:-.01em}
+.meta{display:flex;gap:22px;margin-top:12px;flex-wrap:wrap}.meta span{display:flex;flex-direction:column;font-size:14px;color:#c8d3ff;line-height:1.25}.meta b{font-family:var(--disp);font-size:22px;font-weight:600;color:#fff}
+.me{margin-top:16px}.me label{margin:0;color:#c8d3ff;font-size:15px}.me select{border-radius:99px;padding-inline:14px;background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.25)}
+.cd{font-family:var(--disp);font-size:17px;font-weight:700;padding:5px 14px;background:var(--red)}
+/* meniu sus (calculator) */
+#topnav{background:var(--card);border-bottom:1px solid var(--line)}#topnav .wrap{padding-top:0;padding-bottom:0;gap:2px}
+#topnav a{color:var(--mute);border-radius:0;padding:16px 14px 13px;font-weight:600;border-bottom:3px solid transparent}#topnav a.on{background:none;color:var(--blue);border-bottom-color:var(--red)}
+:root[data-theme=dark] #topnav a.on{color:#fff}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) #topnav a.on{color:#fff}}
+/* bara de jos (telefon) */
+#bbar{position:fixed;top:auto;left:0;right:0;bottom:0;z-index:14;overflow:visible;scroll-snap-type:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--card);border-top:1px solid var(--line);padding:4px 4px env(safe-area-inset-bottom)}
+#bbar a,#bbar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:58px;padding:6px 0;background:none;border:0;border-radius:12px;color:var(--mute);font:600 13px Barlow,sans-serif;text-decoration:none}
+#bbar svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#bbar .on{color:var(--blue)}#bbar .on svg{stroke-width:2.2}
+:root[data-theme=dark] #bbar .on{color:#8fb0ff}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) #bbar .on{color:#8fb0ff}}
+#bbar .mid svg{width:46px;height:46px;padding:10px;margin-top:-22px;border-radius:50%;background:var(--blue);color:#fff;stroke:#fff;box-shadow:0 0 0 5px var(--card)}#bbar .mid.on svg{background:var(--red)}
+#more{position:fixed;left:8px;right:8px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:15;background:var(--card);border-radius:20px;padding:10px;box-shadow:0 18px 50px rgba(13,27,76,.35);border:1px solid var(--line)}#more[hidden]{display:none}
+.mgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.mgrid a{display:flex;flex-direction:column;gap:2px;padding:12px;border-radius:14px;text-decoration:none;color:var(--ink);background:var(--bg)}.mgrid b{font-family:var(--disp);font-size:20px}.mgrid span{font-size:13px;color:var(--mute);line-height:1.3}.mgrid a.on{background:var(--blue);color:#fff}.mgrid a.on span{color:#c8d3ff}
+@media(min-width:900px){#bbar,#more{display:none!important}}
+@media(max-width:899px){#topnav{display:none}#fab{bottom:calc(84px + env(safe-area-inset-bottom))}}
+#fab{background:var(--red);font-family:var(--disp);font-size:28px}
+/* anunț fixat */
+#pin{background:var(--card);border-bottom:0;box-shadow:inset 5px 0 0 var(--red)}#pin b{font-family:var(--disp);font-size:22px;font-weight:700;line-height:1.15}
+/* program ca panou de plecări */
+.day{background:var(--card);border-radius:18px;padding:16px 16px 6px;box-shadow:0 1px 0 var(--line)}
+.day h3{display:flex;flex-direction:column;font-size:16px;font-weight:600;color:var(--mute);margin-bottom:4px}.day h3 span{font-size:30px;font-weight:800;color:var(--blue);line-height:1;text-transform:capitalize}
+:root[data-theme=dark] .day h3 span{color:#8fb0ff}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .day h3 span{color:#8fb0ff}}
+.tm{font-family:var(--disp);font-size:24px;font-weight:700;color:var(--tq);min-width:3.4em;font-variant-numeric:tabular-nums;line-height:1.1}
+.item b{font-weight:600}
+.empty{background:var(--card);border-radius:18px;padding:22px 18px;font-size:18px;margin:0;color:var(--ink)}
+/* formulare pliate */
+.add{background:var(--card);border-radius:18px;padding:4px 16px;box-shadow:0 1px 0 var(--line)}
+.add summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;min-height:56px;font-family:var(--disp);font-size:21px;font-weight:700;color:var(--blue)}
+.add summary::-webkit-details-marker{display:none}
+.add summary::before{content:"+";display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--blue);color:#fff;font:600 22px/1 Barlow,sans-serif;flex:none}
+.add[open] summary::before{content:"−";background:var(--red)}.add[open]{padding-bottom:16px}
+:root[data-theme=dark] .add summary{color:#8fb0ff}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .add summary{color:#8fb0ff}}
+/* bani */
+.kpis .card b{font-family:var(--disp);font-size:34px;font-weight:700;line-height:1.1}
+.settle{align-items:center}.settle b.n{font-family:var(--disp);font-size:22px}
+.chip{border-radius:99px;font-weight:500}.chip.on{background:var(--blue);border-color:var(--blue)}
+.cat{background:transparent;color:var(--tq);border:1.5px solid var(--tq);font-family:var(--disp);font-size:14px;font-weight:700;border-radius:6px}
+.maps{font-weight:600}
+.carpin{font-size:14px}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpis .kme{grid-column:1/-1;order:-1;background:var(--deep);color:#fff}.kpis .kme .mute{color:#c8d3ff}.kpis .kme b{font-size:44px}.kpis .kme b.p{color:#5fe0b5}.kpis .kme b.n{color:#ff9b97}
+@media(min-width:820px){.kpis{grid-template-columns:2fr 1fr 1fr}.kpis .kme{grid-column:auto}}
+#more{z-index:17}
+@media(max-width:599px){header h1{font-size:clamp(40px,11.5vw,52px)}.meta{gap:18px;margin-top:10px}.meta b{font-size:20px}.me{margin-top:12px;gap:8px}.me select{max-width:58vw;min-height:40px;padding-block:6px}.cd{font-size:15px}}
+</style>
+<style>#lock{position:fixed;inset:0;z-index:20;background:var(--deep);color:#fff;display:grid;place-items:center;padding:16px}#lock[hidden]{display:none}#lock form{width:min(100%,360px);display:grid;gap:12px}#lock h2{font-size:44px;font-family:var(--disp);font-weight:800}#lock p{margin:0;color:#c8d3ff}</style>
 <div id="lock" hidden><form id="lockF"><h2>Gașca la Istanbul</h2><p>Scrie codul grupului, primit de la organizator.</p><input id="codeIn" autocomplete="off" aria-label="Codul grupului" required><button class="btn red" type="submit">Intră</button></form></div>
 
 <script>
@@ -320,7 +382,7 @@ function apiStore(base){
   let snapT=null;const saveSnap=()=>{clearTimeout(snapT);snapT=setTimeout(()=>{const o={};for(const c in cache)o[c]=Object.fromEntries(cache[c]);ls.set('snap',o)},400)};
   const apply=o=>{if(o.m==='PUT')colOf(o.c).set(o.id,o.d);else colOf(o.c).delete(o.id)};
   const snap=ls.get('snap',null);if(snap){for(const c in snap)for(const id in snap[c])colOf(c).set(id,snap[c][id]);outbox.forEach(apply);loaded=true}
-  function status(){const n=outbox.length,el=$('#net');el.hidden=online&&!n;el.textContent=(online?'':'Fără internet: vezi ultimele date salvate')+(n?(online?'':' · ')+n+(n===1?' modificare așteaptă':' modificări așteaptă')+' internetul':'')}
+  function status(){const n=outbox.length,el=$('#net');el.hidden=online&&!n;el.textContent=(online?'':'Fără internet: vezi ultimele date salvate')+(n?(online?'':'. ')+n+(n===1?' modificare așteaptă':' modificări așteaptă')+' internetul':'')}
   async function req(method,url,body,raw){
     const r=await fetch(base+url,{method,headers:{'Content-Type':raw?'image/jpeg':'application/json','X-Group-Code':code()},body:raw||(body?JSON.stringify({data:body}):undefined)});
     if(r.status===401){askCode();throw new Error('cod')}
@@ -386,6 +448,7 @@ const famOf=p=>(p.family||'').trim()||p.name;
 const fam=id=>{const p=people().find(x=>x.id===id);return p?famOf(p):'?'};
 const fams=()=>{const m=new Map();people().forEach(p=>{const f=famOf(p);if(!m.has(f))m.set(f,[]);m.get(f).push(p)});return m};
 const famLabel=f=>{const m=fams().get(f);return m&&m.length>1?'Familia '+f:f};
+const famTo=f=>{const m=fams().get(f);return m&&m.length>1?'familiei '+f:'lui '+f};
 const adults=()=>people().filter(p=>!p.kid).map(p=>p.id);
 const rate=c=>c==='RON'?1:c==='EUR'?(+S.settings?.rates?.EUR||5.3):(+S.settings?.rates?.TRY||0.093);
 const famSlug=f=>{let h=7;for(const ch of String(f))h=(h*31+ch.codePointAt(0))>>>0;return h.toString(36)};
@@ -411,17 +474,20 @@ function settle(b){
 }
 
 /* ---------- render ---------- */
-function renderTabs(){$('#tabs').innerHTML=TABS.map(([k,t])=>`<a href="#${k}" class="${k===view?'on':''}">${t}</a>`).join('');TABS.forEach(([k])=>$('#v-'+k).classList.toggle('on',k===view))}
+const MORE=['masini','locuri','poze','fraze','info','setari'];
+function renderTabs(){$('#tabs').innerHTML=TABS.map(([k,t])=>`<a href="#${k}"${k===view?' class="on" aria-current="page"':''}>${t}</a>`).join('');TABS.forEach(([k])=>$('#v-'+k).classList.toggle('on',k===view));
+  document.querySelectorAll('#bbar [data-v],#more [data-v]').forEach(a=>{const on=a.dataset.v===view;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});$('#moreBtn').classList.toggle('on',MORE.includes(view))}
 function renderHead(){
   const s=S.settings||{};$('#tName').textContent=s.name||'Gașca la Istanbul';
   const d=s.start?new Date(s.start+'T00:00'):null,e=s.end?new Date(s.end+'T00:00'):null;
   const o={day:'numeric',month:'long'};
-  $('#tDates').textContent=(d?d.toLocaleDateString('ro-RO',o)+(e?' – '+e.toLocaleDateString('ro-RO',o):''):'Datele încă nu sunt stabilite')+' · '+people().length+' oameni'+(people().some(p=>p.kid)?' ('+people().filter(p=>p.kid).length+' copii)':'')+' · '+S.cars.length+' mașini';
-  const cd=$('#cd');if(d){const n=Math.ceil((d-new Date(today()+'T00:00'))/864e5);cd.hidden=n<0;cd.textContent=n===0?'Plecăm azi!':n===1?'Mâine plecăm':'Mai sunt '+n+' zile'}else cd.hidden=true;
+  const nk=people().filter(p=>p.kid).length,mo=x=>x.toLocaleDateString('ro-RO',{month:'long'}),dr=!d?'de stabilit':!e?d.getDate()+' '+mo(d):d.getMonth()===e.getMonth()?d.getDate()+'–'+e.getDate()+' '+mo(d):d.getDate()+' '+mo(d).slice(0,3)+'. – '+e.getDate()+' '+mo(e).slice(0,3)+'.';
+  $('#tMeta').innerHTML=[[dr,'excursia'],[people().length+(nk?' ('+nk+' copii)':''),'oameni'],[S.cars.length,S.cars.length===1?'mașină':'mașini']].map(([v,l])=>`<span><b>${esc(v)}</b>${esc(l)}</span>`).join('');
+  const cd=$('#cd');if(d){const n=Math.ceil((d-new Date(today()+'T00:00'))/864e5);cd.hidden=n<0;cd.textContent=n===0?'Plecăm azi':n===1?'Plecăm mâine':'Plecăm în '+n+(n%100===0||n%100>=20?' de':'')+' zile'}else cd.hidden=true;
   const opts='<option value="">alege…</option>'+people().map(p=>`<option value="${esc(p.id)}"${p.id===me?' selected':''}>${esc(p.name)}</option>`).join('');
   $('#meSel').innerHTML=opts;
 }
-function chipsK(el,sel,on){el.innerHTML=people().map(p=>`<button type="button" class="chip${sel.includes(p.id)?' on':''}" data-id="${esc(p.id)}">${esc(p.name)}${p.kid?' · copil':''}</button>`).join('');el.onclick=ev=>{const b=ev.target.closest('.chip');if(b)on(b.dataset.id)}}
+function chipsK(el,sel,on){el.innerHTML=people().map(p=>`<button type="button" class="chip${sel.includes(p.id)?' on':''}" data-id="${esc(p.id)}">${esc(p.name)}${p.kid?' (copil)':''}</button>`).join('');el.onclick=ev=>{const b=ev.target.closest('.chip');if(b)on(b.dataset.id)}}
 function chips(el,sel,on){el.innerHTML=people().map(p=>`<button type="button" class="chip${sel.includes(p.id)?' on':''}" data-id="${esc(p.id)}">${esc(p.name)}</button>`).join('');el.onclick=ev=>{const b=ev.target.closest('.chip');if(b)on(b.dataset.id)}}
 function renderBani(){
   const ids=people().map(p=>p.id),ad=adults();if(!split)split=ad.slice();split=split.filter(id=>ids.includes(id));
@@ -434,11 +500,11 @@ function renderBani(){
   $('#kTot').textContent=fmt(tot);$('#kAvg').textContent=fmt(ad.length?tot/ad.length:0);
   const k=$('#kMe'),mf=me&&fam(me);if(mf&&mf in b){k.textContent=(b[mf]>0?'+':'')+fmt(b[mf]);k.className=b[mf]>=0?'p':'n'}else{k.textContent='alege cine ești';k.className=''}
   const max=Math.max(1,...Object.values(b).map(Math.abs));
-  $('#bals').innerHTML=[...fams()].map(([f,m])=>{const v=b[f]||0,w=Math.abs(v)/max*50;return `<div class="bal"><span>${esc(famLabel(f))}<br><span class="mute">${m.length} ${m.length===1?'om':'oameni'}</span></span><div class="bar"><i style="left:${v>=0?50:50-w}%;width:${w}%;background:${v>=0?'var(--pos)':'var(--neg)'}"></i></div><span class="amt ${v>=0?'p':'n'}">${v>0?'+':''}${fmt(v)}</span></div>`}).join('')||'<p class="mute">Adaugă oamenii în Setări.</p>';
+  $('#bals').innerHTML=[...fams()].map(([f,m])=>{const v=b[f]||0,w=Math.abs(v)/max*50;return `<div class="bal"><span>${esc(famLabel(f))}<br><span class="mute">${m.length===1?'1 om':m.length+' oameni'}</span></span><div class="bar"><i style="left:${v>=0?50:50-w}%;width:${w}%;background:${v>=0?'var(--pos)':'var(--neg)'}"></i></div><span class="amt ${v>=0?'p':'n'}">${v>0?'+':''}${fmt(v)}</span></div>`}).join('')||'<p class="mute">Adaugă oamenii în Setări.</p>';
   const st=settle(b);
-  $('#settle').innerHTML=st.length?st.map(([f,t,v])=>`<div class="settle"><span><b>${esc(famLabel(f))}</b> îi dă → <b>${esc(famLabel(t))}</b> <b class="n">${fmt(v)}</b> <span class="mute">≈ ${fmt(v/rate('EUR'),'€')}</span></span><button class="btn alt" data-f="${esc(f)}" data-t="${esc(t)}" data-v="${v.toFixed(2)}">Am dat banii</button></div>`).join(''):'<p class="mute">Toată lumea e chit. 🎉</p>'.replace(' 🎉','');
+  $('#settle').innerHTML=st.length?st.map(([f,t,v])=>`<div class="settle"><span><b>${esc(famLabel(f))}</b> dă <b class="n">${fmt(v)}</b> ${esc(famTo(t))}<br><span class="mute">cam ${fmt(v/rate('EUR'),'€')}</span></span><button class="btn alt" data-f="${esc(f)}" data-t="${esc(t)}" data-v="${v.toFixed(2)}">Am dat banii</button></div>`).join(''):'<p class="mute">Toată lumea e chit. 🎉</p>'.replace(' 🎉','');
   const list=[...S.expenses].sort((a,c)=>(c.at||0)-(a.at||0));
-  $('#expList').innerHTML=list.length?list.map(e=>e.kind==='transfer'?`<div class="item"><div class="t"><b>${esc(famLabel(e.fromFam||fam(e.payer)))} → ${esc(famLabel(e.toFam||fam((e.split||[])[0])))}</b><div class="mute">Decontare</div></div><span class="v2">${fmt(+e.amount,'lei')}</span><button class="x" data-del="${esc(e.id)}" aria-label="Șterge">×</button></div>`:`<div class="item"><div class="t"><b>${esc(e.desc)}</b><div class="mute">${esc(pname(e.payer))} a plătit · ${(e.split||[]).length===ids.length?'toți':(e.split||[]).length===ad.length&&ad.every(id=>(e.split||[]).includes(id))?'adulții':(e.split||[]).length+' oameni'}</div></div><span class="v2">${fmt(+e.amount,esc(e.cur))}</span><button class="x" data-del="${esc(e.id)}" aria-label="Șterge">×</button></div>`).join(''):'<p class="mute">Încă nicio cheltuială.</p>';
+  $('#expList').innerHTML=list.length?list.map(e=>e.kind==='transfer'?`<div class="item"><div class="t"><b>${esc(famLabel(e.fromFam||fam(e.payer)))} a dat banii ${esc(famTo(e.toFam||fam((e.split||[])[0])))}</b><div class="mute">Decontare</div></div><span class="v2">${fmt(+e.amount,'lei')}</span><button class="x" data-del="${esc(e.id)}" aria-label="Șterge">×</button></div>`:`<div class="item"><div class="t"><b>${esc(e.desc)}</b><div class="mute">${esc(pname(e.payer))} a plătit, împărțit la ${(e.split||[]).length===ids.length?'toți':(e.split||[]).length===ad.length&&ad.every(id=>(e.split||[]).includes(id))?'adulții':(e.split||[]).length+' oameni'}</div></div><span class="v2">${fmt(+e.amount,esc(e.cur))}</span><button class="x" data-del="${esc(e.id)}" aria-label="Șterge">×</button></div>`).join(''):'<p class="mute">Încă nicio cheltuială.</p>';
 }
 function renderCars(){
   const ids=people().map(p=>p.id);
@@ -448,7 +514,7 @@ function renderCars(){
     ${c.phone?`<div class="mute">Telefon: ${esc(c.phone)}</div>`:''}
     <div class="prog"><i style="width:${done/CHECKS.length*100}%"></i></div><div class="mute">${done} din ${CHECKS.length} gata</div>
     ${CHECKS.map(([k,t])=>`<label class="chk"><input type="checkbox" data-car="${esc(c.id)}" data-k="${k}"${ch[k]?' checked':''}>${t}</label>`).join('')}
-    <button class="btn alt" data-delcar="${esc(c.id)}" style="margin-top:8px">Șterge mașina</button></div>`}).join(''):'<div class="card mute">Nicio mașină încă. Adaugă-o pe a ta mai jos.</div>';
+    <button class="x" data-delcar="${esc(c.id)}" style="font-size:15px;width:auto;padding:0 4px;margin-top:4px">Șterge mașina</button></div>`}).join(''):'<div class="card mute">Nicio mașină încă. Adaugă-o pe a ta mai jos.</div>';
   const taken=new Set(S.cars.flatMap(c=>[c.driver,...(c.pass||[])]));
   const free=people().filter(p=>!taken.has(p.id));
   const dv=$('#cDrv').value;$('#cDrv').innerHTML=free.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')||'<option value="">Toți sunt deja într-o mașină</option>';if(dv&&free.some(p=>p.id===dv))$('#cDrv').value=dv;else if(me&&free.some(p=>p.id===me))$('#cDrv').value=me;
@@ -459,51 +525,52 @@ function renderCars(){
 function renderPlan(){
   const g={};[...S.plan].sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||''))).forEach(p=>(g[p.date]=g[p.date]||[]).push(p));
   const ds=Object.keys(g);
-  $('#plan').innerHTML=ds.length?ds.map(d=>`<div class="card sec"><h3>${esc(new Date(d+'T00:00').toLocaleDateString('ro-RO',{weekday:'long',day:'numeric',month:'long'}))}</h3>${g[d].map(p=>`<div class="item"><span class="v2" style="min-width:3.2em">${esc(p.time||'—')}</span><div class="t"><b>${esc(p.title)}</b>${p.note?`<div class="mute">${esc(p.note)}</div>`:''}</div><button class="x" data-delplan="${esc(p.id)}" aria-label="Șterge">×</button></div>`).join('')}</div>`).join(''):'<div class="card mute">Programul e gol. Adăugați ce vreți să faceți, pe zile.</div>';
+  $('#plan').innerHTML=ds.length?ds.map(d=>{const dt=new Date(d+'T00:00');return `<div class="day sec"><h3><span>${esc(dt.toLocaleDateString('ro-RO',{weekday:'long'}))}</span>${esc(dt.toLocaleDateString('ro-RO',{day:'numeric',month:'long'}))}</h3>${g[d].map(p=>`<div class="item"><span class="tm">${esc(p.time||'')}</span><div class="t"><b>${esc(p.title)}</b>${p.note?`<div class="mute">${esc(p.note)}</div>`:''}</div><button class="x" data-delplan="${esc(p.id)}" aria-label="Șterge">×</button></div>`).join('')}</div>`}).join(''):'<p class="empty">Programul e gol. Adăugați primul plan, de exemplu ziua de plecare sau croaziera pe Bosfor.</p>';
+  if(!S.plan.length&&S.planSeen)$('#addPlan').open=true;
   if(!$('#pDate').value&&S.settings?.start)$('#pDate').value=S.settings.start;
 }
 function renderPlaces(){
   const cats=['Toate',...new Set(S.places.map(p=>p.cat||'Altele'))];if(!cats.includes(cat))cat='Toate';
   $('#catF').innerHTML=cats.map(c=>`<button class="chip${c===cat?' on':''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('');
   const l=S.places.filter(p=>cat==='Toate'||(p.cat||'Altele')===cat).sort((a,b)=>(a.name||'').localeCompare(b.name||''));
-  $('#places').innerHTML=l.length?l.map(p=>`<div class="item"><div class="t"><span class="cat">${esc(p.cat||'Altele')}</span><b>${esc(p.name)}</b>${p.note?`<div class="mute">${esc(p.note)}</div>`:''}</div><a class="maps" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent((p.name||'')+' Istanbul')}">Hartă ↗</a><button class="x" data-delplace="${esc(p.id)}" aria-label="Șterge">×</button></div>`).join(''):'<p class="mute">Niciun loc salvat.</p>';
+  $('#places').innerHTML=l.length?l.map(p=>`<div class="item"><div class="t"><span class="cat">${esc(p.cat||'Altele')}</span><b>${esc(p.name)}</b>${p.note?`<div class="mute">${esc(p.note)}</div>`:''}</div><a class="maps" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent((p.name||'')+' Istanbul')}">Deschide în Maps</a><button class="x" data-delplace="${esc(p.id)}" aria-label="Șterge">×</button></div>`).join(''):'<p class="mute">Niciun loc salvat.</p>';
 }
 function renderPhr(){const q=$('#phQ').value.trim().toLowerCase();$('#phr').innerHTML=PHR.filter(p=>!q||p.join(' ').toLowerCase().includes(q)).map((p,i)=>`<div class="ph"><b>${esc(p[0])}</b><span class="pr">${esc(p[1])}</span><span class="ro">${esc(p[2])}</span><button class="btn alt" data-copy="${esc(p[0])}">Copiază</button></div>`).join('')||'<p class="mute">Nimic găsit.</p>'}
 function renderInfo(){const s=S.settings||{};$('#hAddr').textContent=s.hotelAddr||'Completează adresa hotelului în Setări';$('#hName').textContent=s.hotel||'';$('#tips').innerHTML=TIPS.map(t=>`<li>${t}</li>`).join('')}
 /* ----- convertor ----- */
 function renderConv(){const a=+$('#cvAmt').value||0,c=$('#cvCur').value,ron=a*rate(c);
   $('#cvOut').innerHTML=['TRY','RON','EUR'].filter(x=>x!==c).map(x=>`<div><span>${x==='TRY'?'Lire turcești':x==='RON'?'Lei':'Euro'}</span><b>${fmt(ron/rate(x),x==='RON'?'lei':x==='EUR'?'€':'₺')}</b></div>`).join('');
-  $('#cvRate').textContent='Curs folosit: 1 TRY = '+rate('TRY')+' lei · 1 EUR = '+rate('EUR')+' lei (se schimbă în Setări)'}
+  $('#cvRate').textContent='Curs folosit: 1 TRY = '+rate('TRY')+' lei, 1 EUR = '+rate('EUR')+' lei. Îl schimbi în Setări.'}
 /* ----- anunțuri, sondaje, agendă ----- */
 const hereOf=n=>S.here.filter(h=>h.note===n);
 function renderPin(){
   const n=[...S.notes].sort((a,b)=>(b.at||0)-(a.at||0))[0],pin=$('#pin');
   if(!n||Date.now()-(n.at||0)>864e5){pin.hidden=true;return}
-  pin.hidden=false;$('#pinText').textContent=n.text;$('#pinMeta').textContent=(n.by?pname(n.by)+' · ':'')+ago(n.at);
-  const h=hereOf(n.id),mine=me&&h.some(x=>x.person===me);$('#pinHere').textContent=(mine?'✓ Sunt aici':'Sunt aici')+' · '+h.length+'/'+people().length;$('#pinHere').dataset.note=n.id;$('#pinHere').className=mine?'btn':'btn red';
+  pin.hidden=false;$('#pinText').textContent=n.text;$('#pinMeta').textContent=(n.by?pname(n.by)+', ':'')+ago(n.at);
+  const h=hereOf(n.id),mine=me&&h.some(x=>x.person===me);$('#pinHere').textContent=(mine?'✓ Sunt aici':'Sunt aici')+'  '+h.length+'/'+people().length;$('#pinHere').dataset.note=n.id;$('#pinHere').className=mine?'btn':'btn red';
 }
 function renderGrup(){
   const ns=[...S.notes].sort((a,b)=>(b.at||0)-(a.at||0));
-  $('#notes').innerHTML=ns.length?ns.map(n=>{const h=hereOf(n.id),mine=me&&h.some(x=>x.person===me);return `<div class="note"><span class="mute">${esc(n.by?pname(n.by):'')} · ${esc(ago(n.at))}</span><p>${esc(n.text)}</p><div class="row"><button class="btn ${mine?'':'red'}" data-here="${esc(n.id)}">${mine?'✓ Sunt aici':'Sunt aici'}</button><span class="mute">${h.length} din ${people().length} au ajuns</span><button class="x" data-delnote="${esc(n.id)}" aria-label="Șterge anunțul">×</button></div>${h.length?`<div class="who">${h.map(x=>`<span>${esc(pname(x.person))}</span>`).join('')}</div>`:''}</div>`}).join(''):'<p class="mute">Niciun anunț încă.</p>';
+  $('#notes').innerHTML=ns.length?ns.map(n=>{const h=hereOf(n.id),mine=me&&h.some(x=>x.person===me);return `<div class="note"><span class="mute">${esc(n.by?pname(n.by)+', ':'')}${esc(ago(n.at))}</span><p>${esc(n.text)}</p><div class="row"><button class="btn ${mine?'':'red'}" data-here="${esc(n.id)}">${mine?'✓ Sunt aici':'Sunt aici'}</button><span class="mute">${h.length} din ${people().length} au ajuns</span><button class="x" data-delnote="${esc(n.id)}" aria-label="Șterge anunțul">×</button></div>${h.length?`<div class="who">${h.map(x=>`<span>${esc(pname(x.person))}</span>`).join('')}</div>`:''}</div>`}).join(''):'<p class="mute">Niciun anunț încă.</p>';
   const myF=me?fam(me):null,nf=fams().size;
   $('#polls').innerHTML=[...S.polls].sort((a,b)=>(b.at||0)-(a.at||0)).map(p=>{const vs=S.votes.filter(v=>v.poll===p.id&&fams().has(v.fam));const mine=myF?vs.find(v=>v.fam===myF):null;const tot=vs.length||1;
     return `<div class="note"><b>${esc(p.q)}</b><div class="mute">${vs.length} din ${nf} familii au votat</div>${(p.opts||[]).map((o,i)=>{const w=vs.filter(v=>v.opt===i);return `<button class="opt${mine&&mine.opt===i?' mine':''}" data-vote="${esc(p.id)}" data-opt="${i}"><i style="width:${w.length/tot*100}%"></i><span>${esc(o)}${mine&&mine.opt===i?' ✓':''}<br><span class="mute">${w.map(v=>esc(famLabel(v.fam))).join(', ')}</span></span><span><b>${w.length}</b></span></button>`}).join('')}<button class="x" data-delpoll="${esc(p.id)}" style="font-size:14px;width:auto;padding:0 6px">Șterge sondajul</button></div>`}).join('')||'<p class="mute">Niciun sondaj încă.</p>';
   const ph=id=>S.phones.find(x=>x.id===id)?.phone||'';
   $('#agenda').innerHTML=[...fams()].map(([f,m])=>`<h3 style="margin-top:12px">${esc(famLabel(f))}</h3>`+m.map(p=>{const n=ph(p.id);
     if(editPhone===p.id)return `<div class="ppl"><span class="t">${esc(p.name)}</span><input id="phEdit" type="tel" value="${esc(n)}" placeholder="07…" aria-label="Telefonul lui ${esc(p.name)}"><button class="btn" data-savephone="${esc(p.id)}">Salvează</button></div>`;
-    return `<div class="ppl"><span class="t">${esc(p.name)}${p.kid?' <span class="mute">· copil</span>':''}<br>${n?`<a href="tel:${esc(n.replace(/[^\d+]/g,''))}">${esc(n)}</a>`:'<span class="mute">fără număr</span>'}</span><div class="acts">${n?`<a class="btn" href="tel:${esc(n.replace(/[^\d+]/g,''))}">Sună</a><a class="btn alt" href="https://wa.me/${esc(waNum(n))}" target="_blank" rel="noopener">WhatsApp</a>`:''}<button class="btn alt" data-editphone="${esc(p.id)}">${n?'Schimbă':'Adaugă număr'}</button></div></div>`}).join('')).join('')||'<p class="mute">Adaugă oamenii în Setări.</p>';
+    return `<div class="ppl"><span class="t">${esc(p.name)}${p.kid?' <span class="mute">(copil)</span>':''}<br>${n?`<a href="tel:${esc(n.replace(/[^\d+]/g,''))}">${esc(n)}</a>`:'<span class="mute">fără număr</span>'}</span><div class="acts">${n?`<a class="btn" href="tel:${esc(n.replace(/[^\d+]/g,''))}">Sună</a><a class="btn alt" href="https://wa.me/${esc(waNum(n))}" target="_blank" rel="noopener">WhatsApp</a>`:''}<button class="btn alt" data-editphone="${esc(p.id)}">${n?'Schimbă':'Adaugă număr'}</button></div></div>`}).join('')).join('')||'<p class="mute">Adaugă oamenii în Setări.</p>';
 }
 let editPhone=null;
 /* ----- hartă ----- */
 let map=null,LL=null,mk={},meMk=null,fitted=false,watchId=null,lastSent=null,wake=null,myPos=null;
 function loadLeaflet(){if(LL)return LL;LL=new Promise((ok,no)=>{const l=document.createElement('link');l.rel='stylesheet';l.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css';document.head.appendChild(l);const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js';sc.onload=()=>ok(window.L);sc.onerror=()=>{LL=null;no()};document.head.appendChild(sc)});return LL}
-const carLabel=c=>first(c.driver)+(c.plate?' · '+c.plate:'');
+const carLabel=c=>first(c.driver)+(c.plate?'  '+c.plate:'');
 function renderHarta(){
   const sel=$('#mCar'),cur=sel.value||ls.get('shareCar','')||(S.cars.find(c=>me&&[c.driver,...(c.pass||[])].includes(me))||{}).id||'';
   sel.innerHTML='<option value="">alege…</option>'+S.cars.map(c=>`<option value="${esc(c.id)}">Mașina lui ${esc(pname(c.driver))}</option>`).join('');sel.value=S.cars.some(c=>c.id===cur)?cur:'';
   $('#mShare').textContent=watchId!=null?'Oprește trimiterea poziției':'Trimite poziția mașinii';$('#mShare').className=watchId!=null?'btn red':'btn';
   const ps=S.pos.filter(p=>S.cars.some(c=>c.id===p.id));
-  $('#mList').innerHTML=S.cars.length?S.cars.map(c=>{const p=ps.find(x=>x.id===c.id);return `<div class="item"><div class="t"><b>Mașina lui ${esc(pname(c.driver))}</b><div class="mute">${p?esc(ago(p.at))+(myPos&&p.id!==ls.get('shareCar','')?' · '+Math.round(distKm(myPos,[p.lat,p.lng]))+' km de noi':''):'nu trimite poziția'}</div></div>${p?`<a class="maps" href="https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}" target="_blank" rel="noopener">Navighează ↗</a>`:''}</div>`}).join(''):'<p class="mute">Adaugă întâi mașinile în tab-ul Mașini.</p>';
+  $('#mList').innerHTML=S.cars.length?S.cars.map(c=>{const p=ps.find(x=>x.id===c.id);return `<div class="item"><div class="t"><b>Mașina lui ${esc(pname(c.driver))}</b><div class="mute">${p?esc(ago(p.at))+(myPos&&p.id!==ls.get('shareCar','')?', la '+Math.round(distKm(myPos,[p.lat,p.lng]))+' km de voi':''):'nu trimite poziția'}</div></div>${p?`<a class="maps" href="https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}" target="_blank" rel="noopener">Navighează</a>`:''}</div>`}).join(''):'<p class="mute">Adaugă întâi mașinile în tab-ul Mașini.</p>';
   if(!map)return;const L=window.L;
   for(const id in mk)if(!ps.some(p=>p.id===id)){map.removeLayer(mk[id]);delete mk[id]}
   ps.forEach(p=>{const c=S.cars.find(x=>x.id===p.id),old=Date.now()-(p.at||0)>15*60000,ic=L.divIcon({className:'',html:`<span class="carpin${old?' old':''}">${esc(carLabel(c))}</span>`,iconSize:null});
@@ -527,7 +594,7 @@ let lbI=-1;const phs=()=>[...S.photos].sort((a,b)=>(b.at||0)-(a.at||0));
 function renderPoze(){const api=store&&store.api;if(!api){$('#gal').innerHTML='<p class="mute">Pozele merg doar pe serverul grupului.</p>';return}
   $('#gal').innerHTML=phs().map((p,i)=>`<button data-ph="${i}" aria-label="Poza de la ${esc(p.by?pname(p.by):'')}"><img loading="lazy" src="${esc(api.url(p.id,'thumb'))}" alt=""></button>`).join('')||'<p class="mute">Încă nicio poză. Fiți primii!</p>';
   if(lbI>=0)showLb(lbI)}
-function showLb(i){const l=phs();if(!l.length){$('#lb').hidden=true;lbI=-1;return}lbI=(i+l.length)%l.length;const p=l[lbI],u=store.api.url(p.id,'full');$('#lbImg').src=u;$('#lbOpen').href=u;$('#lbCap').textContent=(p.by?pname(p.by)+' · ':'')+new Date(p.at||0).toLocaleString('ro-RO',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+' · '+(lbI+1)+'/'+l.length;$('#lbDel').textContent='Șterge';$('#lb').hidden=false}
+function showLb(i){const l=phs();if(!l.length){$('#lb').hidden=true;lbI=-1;return}lbI=(i+l.length)%l.length;const p=l[lbI],u=store.api.url(p.id,'full');$('#lbImg').src=u;$('#lbOpen').href=u;$('#lbCap').textContent=(lbI+1)+' din '+l.length+'. '+(p.by?pname(p.by)+', ':'')+new Date(p.at||0).toLocaleString('ro-RO',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});$('#lbDel').textContent='Șterge';$('#lb').hidden=false}
 async function shrink(file,max,q){let img;try{img=await createImageBitmap(file,{imageOrientation:'from-image'})}catch(e){img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('format necunoscut'));i.src=URL.createObjectURL(file)})}
   const k=Math.min(1,max/Math.max(img.width,img.height)),w=Math.round(img.width*k),h=Math.round(img.height*k),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);
   const b=await new Promise(r=>c.toBlob(r,'image/jpeg',q));if(!b)throw new Error('nu pot citi poza');return{b,w,h}}
@@ -546,7 +613,10 @@ function render(){renderTabs();renderHead();renderBani();renderCars();renderPlan
 
 /* ---------- events ---------- */
 let routed=false;
-function route(){const h=location.hash.slice(1);view=TABS.some(t=>t[0]===h)?h:'program';renderTabs();if(view==='harta')openMap();const nv=document.querySelector('nav');if(routed&&nv)scrollTo({top:nv.offsetTop});else scrollTo({top:0});routed=true;const n=$('#tabs'),t=n.querySelector('.on'),sc=n.parentElement;if(t&&sc)sc.scrollLeft=t.offsetLeft-(sc.clientWidth-t.offsetWidth)/2}
+const closeMore=()=>{$('#more').hidden=true;$('#moreBtn').setAttribute('aria-expanded','false')};
+$('#moreBtn').onclick=()=>{const m=$('#more');m.hidden=!m.hidden;$('#moreBtn').setAttribute('aria-expanded',String(!m.hidden))};
+document.addEventListener('click',e=>{if(!$('#more').hidden&&!e.target.closest('#more,#moreBtn'))closeMore()});
+function route(){const h=location.hash.slice(1);view=TABS.some(t=>t[0]===h)?h:'program';renderTabs();if(view==='harta')openMap();closeMore();const mn=document.querySelector('main'),top=document.querySelector('#topnav');if(routed&&mn)scrollTo({top:Math.max(0,(top&&top.offsetHeight?top.offsetTop:mn.offsetTop-12))});else scrollTo({top:0});routed=true;const n=$('#tabs'),t=n.querySelector('.on'),sc=n.parentElement;if(t&&sc)sc.scrollLeft=t.offsetLeft-(sc.clientWidth-t.offsetWidth)/2}
 addEventListener('hashchange',route);
 $('#meSel').onchange=e=>{me=e.target.value;ls.set('me',me);render()};
 /* convertor */
@@ -611,7 +681,7 @@ function attach(st){
   st.watchDoc('trip/settings',d=>{S.loaded=true;clearTimeout(loadT);S.settings=d||{people:[],rates:{TRY:0.093,EUR:5.3}};render()});
   st.watch('expenses',l=>{S.expenses=l;renderBani()});
   st.watch('cars',l=>{S.cars=l;renderCars();renderBani();renderHead()});
-  st.watch('plan',l=>{S.plan=l;renderPlan()});
+  st.watch('plan',l=>{S.plan=l;S.planSeen=true;renderPlan()});
   st.watch('places',l=>{S.places=l;renderPlaces()});
   st.watch('notes',l=>{S.notes=l;renderPin();renderGrup()});
   st.watch('here',l=>{S.here=l;renderPin();renderGrup()});

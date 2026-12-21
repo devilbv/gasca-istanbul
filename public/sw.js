@@ -1,5 +1,5 @@
 // Gașca la Istanbul: păstrează aplicația în telefon, ca să meargă și fără internet.
-const V = 'gasca-v2';
+const V = 'gasca-v3';
 const SHELL = ['/', '/config.js', '/hero.jpg', '/hero-sm.jpg', '/manifest.webmanifest', '/icon-192.png'];
 
 self.addEventListener('install', e => {
