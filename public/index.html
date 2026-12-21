@@ -156,6 +156,10 @@ h2{font-size:24px;margin-bottom:10px}h3{font-size:18px;margin-bottom:8px}
 </section>
 
 <section class="v" id="v-program">
+  <style>#wx{margin-bottom:22px}#wx h2{margin-bottom:4px}.wxd{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 0 10px;margin:0 -16px;padding-inline:16px}.wxd>div{flex:none;width:86px;scroll-snap-align:start;background:var(--card);border-radius:16px;padding:10px 8px;text-align:center;box-shadow:0 1px 0 var(--line)}.wxd>div.trip{box-shadow:inset 0 0 0 2px var(--tq)}.wxd .dn,.wxd .dd{display:block}.wxd .dn{font-weight:600;font-size:14px;text-transform:capitalize}.wxd .dd{font-size:13px;color:var(--mute)}.wxd svg,.wxr svg,.wxi svg{width:34px;height:34px;display:block;margin:4px auto}.wxd b{font-family:var(--disp);font-size:22px;display:block;line-height:1.1}.wxd .lo{color:var(--mute);font-size:14px}.wxd .pp{font-size:13px;color:var(--blue)}
+  .wxroute{background:var(--card);border-radius:18px;padding:14px 16px;margin-top:10px;box-shadow:0 1px 0 var(--line)}.wxr{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.wxr:last-child{border:0}.wxr svg{margin:0;width:32px;height:32px}.wxr .t b{display:block;font-weight:600}.wxr .tp{font-family:var(--disp);font-size:20px;font-weight:700;white-space:nowrap}.warn{display:inline-block;background:var(--red);color:#fff;border-radius:6px;padding:1px 8px;font-size:13px;font-weight:600;margin-top:3px}.wxi{display:inline-flex;align-items:center;gap:4px;font-family:var(--disp);font-size:18px;font-weight:600;color:var(--ink)}.wxi svg{width:26px;height:26px;margin:0}
+  .wx-sun{color:#e8a10f}.wx-cl{color:#8a93b5}.wx-rn{color:#2f7bff}.wx-sn{color:#5fb6e8}.wx-st{color:#7b4ddb}</style>
+  <div id="wx"></div>
   <h2>Program pe zile</h2>
   <div id="plan"></div>
   <details class="add sec" id="addPlan"><summary>Adaugă în program</summary>
@@ -530,8 +534,9 @@ function renderCars(){
 function renderPlan(){
   const g={};[...S.plan].sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||''))).forEach(p=>(g[p.date]=g[p.date]||[]).push(p));
   const ds=Object.keys(g);
-  $('#plan').innerHTML=ds.length?ds.map(d=>{const dt=new Date(d+'T00:00');return `<div class="day sec"><h3><span>${esc(dt.toLocaleDateString('ro-RO',{weekday:'long'}))}</span>${esc(dt.toLocaleDateString('ro-RO',{day:'numeric',month:'long'}))}</h3>${g[d].map(p=>`<div class="item"><span class="tm">${esc(p.time||'')}</span><div class="t"><b>${esc(p.title)}</b>${p.note?`<div class="mute">${esc(p.note)}</div>`:''}</div><button class="x" data-delplan="${esc(p.id)}" aria-label="Șterge">×</button></div>`).join('')}</div>`}).join(''):'<p class="empty">Programul e gol. Adăugați primul plan, de exemplu ziua de plecare sau croaziera pe Bosfor.</p>';
+  $('#plan').innerHTML=ds.length?ds.map(d=>{const dt=new Date(d+'T00:00');return `<div class="day sec"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><h3><span>${esc(dt.toLocaleDateString('ro-RO',{weekday:'long'}))}</span>${esc(dt.toLocaleDateString('ro-RO',{day:'numeric',month:'long'}))}</h3><span class="wxi" data-wxd="${esc(d)}"></span></div>${g[d].map(p=>`<div class="item"><span class="tm">${esc(p.time||'')}</span><div class="t"><b>${esc(p.title)}</b>${p.note?`<div class="mute">${esc(p.note)}</div>`:''}</div><button class="x" data-delplan="${esc(p.id)}" aria-label="Șterge">×</button></div>`).join('')}</div>`}).join(''):'<p class="empty">Programul e gol. Adăugați primul plan, de exemplu ziua de plecare sau croaziera pe Bosfor.</p>';
   if(!S.plan.length&&S.planSeen)$('#addPlan').open=true;
+  renderWx();
   if(!$('#pDate').value&&S.settings?.start)$('#pDate').value=S.settings.start;
 }
 function renderPlaces(){
@@ -542,6 +547,42 @@ function renderPlaces(){
 }
 function renderPhr(){const q=$('#phQ').value.trim().toLowerCase();$('#phr').innerHTML=PHR.filter(p=>!q||p.join(' ').toLowerCase().includes(q)).map((p,i)=>`<div class="ph"><b>${esc(p[0])}</b><span class="pr">${esc(p[1])}</span><span class="ro">${esc(p[2])}</span><button class="btn alt" data-copy="${esc(p[0])}">Copiază</button></div>`).join('')||'<p class="mute">Nimic găsit.</p>'}
 function renderInfo(){const s=S.settings||{};$('#hAddr').textContent=s.hotelAddr||'Completează adresa hotelului în Setări';$('#hName').textContent=s.hotel||'';$('#tips').innerHTML=TIPS.map(t=>`<li>${t}</li>`).join('')}
+/* ----- vremea (Open-Meteo, fără cont) ----- */
+const WX_PLACES=[['București',44.43,26.10],['Ruse',43.85,25.97],['Balcani (V. Tărnovo)',43.08,25.62],['Vama Kapıkule',41.72,26.32],['Istanbul',41.01,28.98]];
+const WXI={sun:'<circle cx="12" cy="12" r="4.2" fill="currentColor"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>',
+ part:'<circle cx="8.5" cy="8.5" r="3.2" fill="#e8a10f" stroke="#e8a10f"/><path d="M8 19.5h9.5a3.6 3.6 0 0 0 .3-7.2 5 5 0 0 0-9.6 1.3A3 3 0 0 0 8 19.5z" fill="var(--card)"/>',
+ cloud:'<path d="M7 19h10.5a4 4 0 0 0 .4-8 5.6 5.6 0 0 0-10.8 1.4A3.3 3.3 0 0 0 7 19z"/>',
+ fog:'<path d="M4 9h16M3 13h18M5 17h14"/>',
+ rain:'<path d="M7 15h10.5a4 4 0 0 0 .4-8 5.6 5.6 0 0 0-10.8 1.4A3.3 3.3 0 0 0 7 15z"/><path d="M8.5 18l-1 2.5M12.5 18l-1 2.5M16.5 18l-1 2.5"/>',
+ snow:'<path d="M7 14h10.5a4 4 0 0 0 .4-8 5.6 5.6 0 0 0-10.8 1.4A3.3 3.3 0 0 0 7 14z"/><path d="M8 18.5h.01M12 20h.01M16 18.5h.01M10 21.5h.01M14 21.5h.01" stroke-width="2.6"/>',
+ storm:'<path d="M7 14h10.5a4 4 0 0 0 .4-8 5.6 5.6 0 0 0-10.8 1.4A3.3 3.3 0 0 0 7 14z"/><path d="M12.5 15l-2 3.5h3l-2 3.5"/>'};
+function wxInfo(c){c=+c;if(c===0)return['sun','Senin','wx-sun'];if(c<=2)return['part','Parțial noros','wx-sun'];if(c===3)return['cloud','Înnorat','wx-cl'];if(c===45||c===48)return['fog','Ceață','wx-cl'];
+  if(c===56||c===57||c===66||c===67)return['rain','Ploaie care îngheață','wx-rn'];if(c>=51&&c<=55)return['rain','Burniță','wx-rn'];if(c>=61&&c<=65)return['rain','Ploaie','wx-rn'];if(c>=80&&c<=82)return['rain','Averse','wx-rn'];
+  if((c>=71&&c<=77)||c===85||c===86)return['snow','Ninsoare','wx-sn'];if(c>=95)return['storm','Furtună','wx-st'];return['cloud','Înnorat','wx-cl']}
+const wxSvg=c=>{const[k,,cls]=wxInfo(c);return `<svg viewBox="0 0 24 24" class="${cls}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${WXI[k]}</svg>`};
+let WX=ls.get('wx',null),wxBusy=false;
+async function loadWx(force){
+  if(wxBusy)return;if(!force&&WX&&Date.now()-WX.at<3600e3){renderWx();return}
+  wxBusy=true;try{
+    const u='https://api.open-meteo.com/v1/forecast?latitude='+WX_PLACES.map(x=>x[1]).join(',')+'&longitude='+WX_PLACES.map(x=>x[2]).join(',')+'&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,snowfall_sum&timezone=auto&forecast_days=16';
+    const r=await fetch(u);if(!r.ok)throw new Error(r.status);const j=await r.json();
+    WX={at:Date.now(),places:(Array.isArray(j)?j:[j]).map(x=>x.daily)};ls.set('wx',WX);
+  }catch(e){}finally{wxBusy=false;renderWx()}}
+const wxDay=(pi,d)=>{const D=WX&&WX.places[pi];if(!D)return null;const i=D.time.indexOf(d);return i<0?null:{c:D.weather_code[i],hi:Math.round(D.temperature_2m_max[i]),lo:Math.round(D.temperature_2m_min[i]),pp:D.precipitation_probability_max[i],sn:D.snowfall_sum[i]}};
+const isoAdd=(d,n)=>{const x=new Date(d+'T12:00');x.setDate(x.getDate()+n);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+function renderWx(){
+  const el=$('#wx');if(!el)return;const s=S.settings||{},st=s.start,en=s.end||(st?isoAdd(st,6):null);
+  if(!WX){el.innerHTML=navigator.onLine===false?'':'<p class="mute">Se încarcă vremea…</p>';return}
+  const IST=WX_PLACES.length-1,days=WX.places[IST]?WX.places[IST].time:[],t=today();
+  const from=st&&st>t?st:t,show=days.filter(d=>d>=from&&(!en||d<=en||days.indexOf(d)<days.indexOf(from)+5)).slice(0,10);
+  const tiles=show.map(d=>{const w=wxDay(IST,d),dt=new Date(d+'T12:00');return `<div class="${st&&d>=st&&(!en||d<=en)?'trip':''}" title="${esc(wxInfo(w.c)[1])}"><span class="dn">${esc(dt.toLocaleDateString('ro-RO',{weekday:'short'}))}</span><span class="dd">${dt.getDate()} ${esc(dt.toLocaleDateString('ro-RO',{month:'short'}))}</span>${wxSvg(w.c)}<b>${w.hi}°</b><span class="lo">${w.lo}°</span>${w.pp>=30?`<div class="pp">${w.pp}% ploaie</div>`:''}</div>`}).join('');
+  let route='';
+  if(st&&st>=t){const has=wxDay(0,st);
+    route=`<div class="wxroute"><h3 style="margin:0 0 4px">Pe drum, ${esc(new Date(st+'T12:00').toLocaleDateString('ro-RO',{weekday:'long',day:'numeric',month:'long'}))}</h3>`+(has?WX_PLACES.map(([n],i)=>{const w=wxDay(i,st);if(!w)return'';const [,txt]=wxInfo(w.c),ice=[56,57,66,67].includes(+w.c);
+      return `<div class="wxr">${wxSvg(w.c)}<span class="t"><b>${esc(n)}</b><span class="mute">${esc(txt)}${w.pp>=30?', '+w.pp+'% șanse de precipitații':''}</span>${w.sn>0?`<br><span class="warn">Zăpadă ${w.sn} cm</span>`:''}${ice?`<br><span class="warn">Risc de polei</span>`:''}${!w.sn&&w.lo<=0&&w.pp>=40&&!ice?`<br><span class="warn">Posibil polei</span>`:''}</span><span class="tp">${w.lo}° / ${w.hi}°</span></div>`}).join(''):'<p class="mute" style="margin:0">Prognoza pe traseu apare cu 16 zile înainte de plecare.</p>')+'</div>'}
+  el.innerHTML=`<h2>Vremea în Istanbul</h2><p class="mute" style="margin:0">Actualizată ${esc(ago(WX.at))}, de la Open-Meteo.${st?' Zilele excursiei sunt încadrate.':''}</p>${show.length?`<div class="wxd">${tiles}</div>`:'<p class="mute">Prognoza apare cu 16 zile înainte.</p>'}${route}`;
+  document.querySelectorAll('.day [data-wxd]').forEach(h=>{const w=wxDay(IST,h.dataset.wxd);h.innerHTML=w?wxSvg(w.c)+w.hi+'°':''});
+}
 /* ----- convertor ----- */
 function renderConv(){const a=+$('#cvAmt').value||0,c=$('#cvCur').value,ron=a*rate(c);
   $('#cvOut').innerHTML=['TRY','RON','EUR'].filter(x=>x!==c).map(x=>`<div><span>${x==='TRY'?'Lire turcești':x==='RON'?'Lei':'Euro'}</span><b>${fmt(ron/rate(x),x==='RON'?'lei':x==='EUR'?'€':'₺')}</b></div>`).join('');
@@ -616,7 +657,7 @@ function renderSet(){
   draftPeople=people().map(p=>({...p}));drawPeople();
 }
 function drawPeople(){$('#sPeople').innerHTML=draftPeople.map((p,i)=>`<div class="row"><input data-pi="${i}" value="${esc(p.name)}" aria-label="Nume ${i+1}" style="flex:2 1 160px"><input data-pf="${i}" value="${esc(p.family||'')}" placeholder="Familie" aria-label="Familia lui ${esc(p.name)}" style="flex:1 1 110px"><label class="chk" style="margin:0;color:inherit"><input type="checkbox" data-pk="${i}"${p.kid?' checked':''}>copil</label><button type="button" class="x" data-pdel="${i}" aria-label="Scoate">×</button></div>`).join('')}
-function render(){renderTabs();renderHead();renderBani();renderCars();renderPlan();renderPlaces();renderInfo();renderSet();renderPin();renderGrup();renderHarta();renderPoze();renderConv()}
+function render(){renderWx();renderTabs();renderHead();renderBani();renderCars();renderPlan();renderPlaces();renderInfo();renderSet();renderPin();renderGrup();renderHarta();renderPoze();renderConv()}
 
 /* ---------- events ---------- */
 let routed=false;
@@ -683,7 +724,7 @@ $('#fSet').onsubmit=e=>{e.preventDefault();if(!store||!adminOk)return;
   setDirty=false;store.putDoc('trip/settings',s);$('#sMsg').textContent='Salvat.';setTimeout(()=>$('#sMsg').textContent='',2500)};
 
 /* ---------- boot ---------- */
-route();renderPhr();renderInfo();
+route();renderPhr();renderInfo();loadWx();setInterval(()=>{if(!document.hidden)loadWx()},30*60e3);addEventListener('online',()=>loadWx(true));
 const loadT=setTimeout(()=>{if(!S.loaded)warn('Datele comune se încarcă greu. Verifică internetul.')},10000);
 function attach(st){
   store=st;
