@@ -247,7 +247,7 @@ const ls={get(k,d){try{const v=localStorage.getItem('ist_'+k);return v==null?d:J
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const fmt=(n,c='lei')=>(Math.round(n*100)/100).toLocaleString('ro-RO',{minimumFractionDigits:0,maximumFractionDigits:2})+' '+c;
 
-const TABS=[['bani','Bani'],['masini','Mașini'],['program','Program'],['locuri','Locuri'],['fraze','Fraze'],['info','Info'],['setari','Setări']];
+const TABS=[['masini','Mașini'],['program','Program'],['locuri','Locuri'],['bani','Bani'],['fraze','Fraze'],['info','Info'],['setari','Setări']];
 const CHECKS=[['procura','Procură legalizată + apostilă (dacă mașina nu e pe numele tău sau e în leasing)'],['carte','Carte verde valabilă și pentru Turcia (TR)'],['casco','CASCO valabil și în Turcia'],['acte','Talon, RCA și acte de identitate pentru toți din mașină'],['rovi','Rovinietă electronică Bulgaria'],['hgs','HGS pentru autostrăzile și podurile din Turcia'],['dotari','2 triunghiuri, trusă medicală, extinctor']];
 const ROAD=['Traseul uzual: România → Bulgaria (Ruse) → vama Kapitan Andreevo / Kapıkule → Edirne → Istanbul.','La Kapıkule se poate sta mult la coadă. Fiecare mașină trece separat, așa că stabiliți un punct de întâlnire după vamă.','Autostrăzile și podurile din Turcia nu au case de plată: taxa se ia prin HGS, iar fără el primești penalitate.','În Istanbul traficul e foarte greu. Lăsați mașinile în parcarea hotelului și mergeți cu tramvaiul T1, metroul și feribotul.','Treceți în Locuri parcarea hotelului și benzinăriile unde vă regrupați.'];
 const TIPS=['Cardurile se acceptă aproape peste tot. Țineți și câteva lire cash pentru taxi, bacșiș și toalete publice.','Taxi: cereți să pornească aparatul (taksimetre) sau folosiți BiTaksi.','La moschei: umeri și genunchi acoperiți, femeile au nevoie de eșarfă. Intrarea se oprește în timpul rugăciunii.','În bazar prețul se negociază. Începeți de la jumătate.','Pentru 13 persoane rezervați restaurantul din timp și cereți o masă comună („on üç kişilik masa”).'];
@@ -413,7 +413,7 @@ function drawPeople(){$('#sPeople').innerHTML=draftPeople.map((p,i)=>`<div class
 function render(){renderTabs();renderHead();renderBani();renderCars();renderPlan();renderPlaces();renderInfo();renderSet()}
 
 /* ---------- events ---------- */
-function route(){const h=location.hash.slice(1);view=TABS.some(t=>t[0]===h)?h:'bani';renderTabs();scrollTo({top:0})}
+function route(){const h=location.hash.slice(1);view=TABS.some(t=>t[0]===h)?h:'bani';renderTabs();scrollTo({top:0});const n=$('#tabs'),t=n.querySelector('.on'),sc=n.parentElement;if(t&&sc)sc.scrollLeft=t.offsetLeft-(sc.clientWidth-t.offsetWidth)/2}
 addEventListener('hashchange',route);
 $('#meSel').onchange=e=>{me=e.target.value;ls.set('me',me);render()};
 $('#fExp').onsubmit=e=>{e.preventDefault();if(!store||!S.settings)return;const a=+$('#eAmt').value;if(!(a>0)||!split.length){warn('Pune o sumă și alege cel puțin un om la împărțire.');return}
