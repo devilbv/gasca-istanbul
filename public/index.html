@@ -342,6 +342,7 @@ header h1{font-family:var(--disp);font-weight:800;font-size:clamp(44px,12vw,76px
 @media(min-width:820px){.kpis{grid-template-columns:2fr 1fr 1fr}.kpis .kme{grid-column:auto}}
 #more{z-index:17}
 #fAdmin[hidden],#admOn[hidden]{display:none}
+.lnk{display:inline-flex;align-items:center;min-height:36px;padding:4px 12px;margin:4px 0;border-radius:99px;background:var(--blue);color:#fff;font-weight:600;font-size:15px;text-decoration:none}.lnk::before{content:"";width:9px;height:9px;border-radius:50%;background:#fff;margin-inline-end:8px;box-shadow:0 0 0 3px rgba(255,255,255,.3)}
 @media(max-width:599px){header h1{font-size:clamp(40px,11.5vw,52px)}.meta{gap:18px;margin-top:10px}.meta b{font-size:20px}.me{margin-top:12px;gap:8px}.me select{max-width:58vw;min-height:40px;padding-block:6px}.cd{font-size:15px}}
 </style>
 <style>#lock{position:fixed;inset:0;z-index:20;background:var(--deep);color:#fff;display:grid;place-items:center;padding:16px}#lock[hidden]{display:none}#lock form{width:min(100%,360px);display:grid;gap:12px}#lock h2{font-size:44px;font-family:var(--disp);font-weight:800}#lock p{margin:0;color:#c8d3ff}</style>
@@ -460,6 +461,10 @@ const famLabel=f=>{const m=fams().get(f);return m&&m.length>1?'Familia '+f:f};
 const famTo=f=>{const m=fams().get(f);return m&&m.length>1?'familiei '+f:'lui '+f};
 const adults=()=>people().filter(p=>!p.kid).map(p=>p.id);
 const rate=c=>c==='RON'?1:c==='EUR'?(+S.settings?.rates?.EUR||5.3):(+S.settings?.rates?.TRY||0.093);
+const linkify=t=>esc(t).replace(/https?:\/\/[^\s<]+/g,u=>{let tail='';const m=u.match(/[.,;:!?)\]]+$/);if(m){tail=m[0];u=u.slice(0,-tail.length)}
+  const raw=u.replace(/&amp;/g,'&').replace(/&#39;/g,"'");let lab;
+  try{const x=new URL(raw),h=x.hostname.replace(/^www\./,'');lab=/^maps\.app\.goo\.gl$|^goo\.gl$/.test(h)||(/(^|\.)google\.[a-z.]+$/.test(h)&&/\/maps/.test(x.pathname))||/^maps\.google\./.test(h)?'Deschide în Maps':/(^|\.)waze\.com$/.test(h)?'Deschide în Waze':h}catch(e){return u+tail}
+  return `<a class="lnk" href="${esc(raw)}" target="_blank" rel="noopener">${esc(lab)}</a>`+tail});
 const famSlug=f=>{let h=7;for(const ch of String(f))h=(h*31+ch.codePointAt(0))>>>0;return h.toString(36)};
 const first=id=>pname(id).split(' ').slice(-1)[0];
 const ago=t=>{if(!t)return'';const m=Math.round((Date.now()-t)/60000);return m<1?'acum':m<60?'acum '+m+' min':m<1440?'acum '+Math.round(m/60)+' h':new Date(t).toLocaleDateString('ro-RO',{day:'numeric',month:'short'})};
@@ -534,7 +539,7 @@ function renderCars(){
 function renderPlan(){
   const g={};const pk=p=>{const m=/^(\d{1,2}):(\d{2})$/.exec(p.time||'');return p.ord!=null?+p.ord:m?+m[1]*60+ +m[2]:0};[...S.plan].sort((a,b)=>a.date===b.date?pk(a)-pk(b):a.date<b.date?-1:1).forEach(p=>(g[p.date]=g[p.date]||[]).push(p));
   const ds=Object.keys(g);
-  $('#plan').innerHTML=ds.length?ds.map(d=>{const dt=new Date(d+'T00:00');return `<div class="day sec"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><h3><span>${esc(dt.toLocaleDateString('ro-RO',{weekday:'long'}))}</span>${esc(dt.toLocaleDateString('ro-RO',{day:'numeric',month:'long'}))}</h3><span class="wxi" data-wxd="${esc(d)}"></span></div>${g[d].map(p=>`<div class="item"><span class="tm">${esc(p.time||'')}</span><div class="t"><b>${esc(p.title)}</b>${p.note?`<div class="mute">${esc(p.note)}</div>`:''}</div><button class="x" data-delplan="${esc(p.id)}" aria-label="Șterge">×</button></div>`).join('')}</div>`}).join(''):'<p class="empty">Programul e gol. Adăugați primul plan, de exemplu ziua de plecare sau croaziera pe Bosfor.</p>';
+  $('#plan').innerHTML=ds.length?ds.map(d=>{const dt=new Date(d+'T00:00');return `<div class="day sec"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><h3><span>${esc(dt.toLocaleDateString('ro-RO',{weekday:'long'}))}</span>${esc(dt.toLocaleDateString('ro-RO',{day:'numeric',month:'long'}))}</h3><span class="wxi" data-wxd="${esc(d)}"></span></div>${g[d].map(p=>`<div class="item"><span class="tm">${esc(p.time||'')}</span><div class="t"><b>${esc(p.title)}</b>${p.note?`<div class="mute">${linkify(p.note)}</div>`:''}</div><button class="x" data-delplan="${esc(p.id)}" aria-label="Șterge">×</button></div>`).join('')}</div>`}).join(''):'<p class="empty">Programul e gol. Adăugați primul plan, de exemplu ziua de plecare sau croaziera pe Bosfor.</p>';
   if(!S.plan.length&&S.planSeen)$('#addPlan').open=true;
   renderWx();
   if(!$('#pDate').value&&S.settings?.start)$('#pDate').value=S.settings.start;
@@ -543,7 +548,7 @@ function renderPlaces(){
   const cats=['Toate',...new Set(S.places.map(p=>p.cat||'Altele'))];if(!cats.includes(cat))cat='Toate';
   $('#catF').innerHTML=cats.map(c=>`<button class="chip${c===cat?' on':''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('');
   const l=S.places.filter(p=>cat==='Toate'||(p.cat||'Altele')===cat).sort((a,b)=>(a.name||'').localeCompare(b.name||''));
-  $('#places').innerHTML=l.length?l.map(p=>`<div class="item"><div class="t"><span class="cat">${esc(p.cat||'Altele')}</span><b>${esc(p.name)}</b>${p.note?`<div class="mute">${esc(p.note)}</div>`:''}</div><a class="maps" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent((p.name||'')+' Istanbul')}">Deschide în Maps</a><button class="x" data-delplace="${esc(p.id)}" aria-label="Șterge">×</button></div>`).join(''):'<p class="mute">Niciun loc salvat.</p>';
+  $('#places').innerHTML=l.length?l.map(p=>`<div class="item"><div class="t"><span class="cat">${esc(p.cat||'Altele')}</span><b>${esc(p.name)}</b>${p.note?`<div class="mute">${linkify(p.note)}</div>`:''}</div><a class="maps" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent((p.name||'')+' Istanbul')}">Deschide în Maps</a><button class="x" data-delplace="${esc(p.id)}" aria-label="Șterge">×</button></div>`).join(''):'<p class="mute">Niciun loc salvat.</p>';
 }
 function renderPhr(){const q=$('#phQ').value.trim().toLowerCase();$('#phr').innerHTML=PHR.filter(p=>!q||p.join(' ').toLowerCase().includes(q)).map((p,i)=>`<div class="ph"><b>${esc(p[0])}</b><span class="pr">${esc(p[1])}</span><span class="ro">${esc(p[2])}</span><button class="btn alt" data-copy="${esc(p[0])}">Copiază</button></div>`).join('')||'<p class="mute">Nimic găsit.</p>'}
 const hotelQ=()=>{const s=S.settings||{};return [s.hotel,s.hotelAddr].filter(Boolean).join(', ')};
@@ -596,12 +601,12 @@ const hereOf=n=>S.here.filter(h=>h.note===n);
 function renderPin(){
   const n=[...S.notes].sort((a,b)=>(b.at||0)-(a.at||0))[0],pin=$('#pin');
   if(!n||Date.now()-(n.at||0)>864e5){pin.hidden=true;return}
-  pin.hidden=false;$('#pinText').textContent=n.text;$('#pinMeta').textContent=(n.by?pname(n.by)+', ':'')+ago(n.at);
+  pin.hidden=false;$('#pinText').innerHTML=linkify(n.text);$('#pinMeta').textContent=(n.by?pname(n.by)+', ':'')+ago(n.at);
   const h=hereOf(n.id),mine=me&&h.some(x=>x.person===me);$('#pinHere').textContent=(mine?'✓ Sunt aici':'Sunt aici')+'  '+h.length+'/'+people().length;$('#pinHere').dataset.note=n.id;$('#pinHere').className=mine?'btn':'btn red';
 }
 function renderGrup(){
   const ns=[...S.notes].sort((a,b)=>(b.at||0)-(a.at||0));
-  $('#notes').innerHTML=ns.length?ns.map(n=>{const h=hereOf(n.id),mine=me&&h.some(x=>x.person===me);return `<div class="note"><span class="mute">${esc(n.by?pname(n.by)+', ':'')}${esc(ago(n.at))}</span><p>${esc(n.text)}</p><div class="row"><button class="btn ${mine?'':'red'}" data-here="${esc(n.id)}">${mine?'✓ Sunt aici':'Sunt aici'}</button><span class="mute">${h.length} din ${people().length} au ajuns</span><button class="x" data-delnote="${esc(n.id)}" aria-label="Șterge anunțul">×</button></div>${h.length?`<div class="who">${h.map(x=>`<span>${esc(pname(x.person))}</span>`).join('')}</div>`:''}</div>`}).join(''):'<p class="mute">Niciun anunț încă.</p>';
+  $('#notes').innerHTML=ns.length?ns.map(n=>{const h=hereOf(n.id),mine=me&&h.some(x=>x.person===me);return `<div class="note"><span class="mute">${esc(n.by?pname(n.by)+', ':'')}${esc(ago(n.at))}</span><p>${linkify(n.text)}</p><div class="row"><button class="btn ${mine?'':'red'}" data-here="${esc(n.id)}">${mine?'✓ Sunt aici':'Sunt aici'}</button><span class="mute">${h.length} din ${people().length} au ajuns</span><button class="x" data-delnote="${esc(n.id)}" aria-label="Șterge anunțul">×</button></div>${h.length?`<div class="who">${h.map(x=>`<span>${esc(pname(x.person))}</span>`).join('')}</div>`:''}</div>`}).join(''):'<p class="mute">Niciun anunț încă.</p>';
   const myF=me?fam(me):null,nf=fams().size;
   $('#polls').innerHTML=[...S.polls].sort((a,b)=>(b.at||0)-(a.at||0)).map(p=>{const vs=S.votes.filter(v=>v.poll===p.id&&fams().has(v.fam));const mine=myF?vs.find(v=>v.fam===myF):null;const tot=vs.length||1;
     return `<div class="note"><b>${esc(p.q)}</b><div class="mute">${vs.length} din ${nf} familii au votat</div>${(p.opts||[]).map((o,i)=>{const w=vs.filter(v=>v.opt===i);return `<button class="opt${mine&&mine.opt===i?' mine':''}" data-vote="${esc(p.id)}" data-opt="${i}"><i style="width:${w.length/tot*100}%"></i><span>${esc(o)}${mine&&mine.opt===i?' ✓':''}<br><span class="mute">${w.map(v=>esc(famLabel(v.fam))).join(', ')}</span></span><span><b>${w.length}</b></span></button>`}).join('')}<button class="x" data-delpoll="${esc(p.id)}" style="font-size:14px;width:auto;padding:0 6px">Șterge sondajul</button></div>`}).join('')||'<p class="mute">Niciun sondaj încă.</p>';
