@@ -64,15 +64,15 @@ nav a.on{background:#fff;color:var(--blue)}
 </header>
 <nav id="topnav"><div class="wrap" id="tabs"></div></nav>
 <nav id="bbar" aria-label="Meniu"><a href="#program" data-v="program"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Program</a><a href="#grup" data-v="grup"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.3"/><path d="M2.8 20c.8-3.5 3.3-5.4 6.2-5.4s5.4 1.9 6.2 5.4"/><circle cx="17.2" cy="9" r="2.6"/><path d="M16.5 14.4c2.6-.1 4.4 1.5 5 4.3"/></svg>Grup</a><a href="#bani" data-v="bani" class="mid"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2.2"/><path d="M3 10h18"/><circle cx="16.5" cy="14.5" r="1.3"/></svg>Bani</a><a href="#harta" data-v="harta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.8-6-6.8-11.3a6.8 6.8 0 0 1 13.6 0C18.8 15 12 21 12 21z"/><circle cx="12" cy="9.7" r="2.4"/></svg>Hartă</a><button type="button" id="moreBtn" aria-expanded="false" aria-controls="more"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg>Mai mult</button></nav><div id="more" hidden><div class="mgrid"><a href="#masini" data-v="masini"><b>Mașini</b><span>echipaje și acte</span></a><a href="#locuri" data-v="locuri"><b>Locuri</b><span>ce vrem să vedem</span></a><a href="#poze" data-v="poze"><b>Poze</b><span>galeria grupului</span></a><a href="#fraze" data-v="fraze"><b>Fraze</b><span>turca de zi cu zi</span></a><a href="#info" data-v="info"><b>Info</b><span>hotel, urgențe</span></a><a href="#setari" data-v="setari"><b>Setări</b><span>oameni, curs, date</span></a></div></div>
-<div id="banner"></div>
+<div id="banner" role="alert"></div>
 <style>#net{background:#f2c14e;color:#2b2100;padding:8px 16px;font-size:14px;font-weight:500}#net[hidden]{display:none}
 #pin{background:var(--card);border-bottom:1px solid var(--line)}#pin[hidden]{display:none}#pin .wrap{display:flex;gap:10px;align-items:center;padding-top:10px;padding-bottom:10px;flex-wrap:wrap}#pin .tx{flex:1 1 220px}#pin b{display:block}
 #fab{position:fixed;right:16px;bottom:16px;z-index:15;width:56px;height:56px;border-radius:50%;background:var(--red);color:#fff;font-size:24px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.3);padding:0}
 #conv{position:fixed;inset:auto 0 0 0;z-index:16;background:var(--card);border-top:1px solid var(--line);border-radius:18px 18px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.25);padding:16px 16px calc(16px + env(safe-area-inset-bottom))}#conv[hidden]{display:none}#conv .wrap{padding:0;max-width:560px}#conv .out{display:grid;gap:6px;margin-top:12px}#conv .out div{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;color:var(--mute)}#conv .out b{font-size:28px;color:var(--ink);font-variant-numeric:tabular-nums}</style>
-<div id="net" hidden></div>
+<div id="net" role="status" aria-live="polite" hidden></div>
 <div id="pin" hidden><div class="wrap"><div class="tx"><span class="mute" id="pinMeta"></span><b id="pinText"></b></div><button class="btn" id="pinHere"></button></div></div>
-<button id="fab" aria-label="Convertor valutar" title="Convertor lire">₺</button>
-<div id="conv" hidden><div class="wrap"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Convertor</h3><button class="x" id="convX" aria-label="Închide">×</button></div>
+<button id="fab" aria-label="Convertor valutar" aria-expanded="false" aria-controls="conv" title="Convertor lire">₺</button>
+<div id="conv" role="dialog" aria-label="Convertor valutar" hidden><div class="wrap"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Convertor</h3><button class="x" id="convX" aria-label="Închide">×</button></div>
 <div class="row"><input id="cvAmt" type="number" inputmode="decimal" placeholder="Suma" style="flex:2" aria-label="Suma"><select id="cvCur" style="flex:1" aria-label="Moneda"><option>TRY</option><option>RON</option><option>EUR</option></select></div>
 <div class="out" id="cvOut"></div><p class="mute" id="cvRate" style="margin:10px 0 0"></p></div></div>
 
@@ -210,7 +210,7 @@ h2{font-size:24px;margin-bottom:10px}h3{font-size:18px;margin-bottom:8px}
   <div class="card sec"><label for="phFile" class="btn" style="display:inline-flex;align-items:center;justify-content:center;color:#fff;margin:0;cursor:pointer;font-size:16px">Adaugă poze</label><input id="phFile" type="file" accept="image/*" multiple hidden>
   <span class="mute" id="phMsg" role="status" style="margin-inline-start:10px"></span></div>
   <div class="gal sec" id="gal"></div>
-  <div id="lb" hidden><div class="lbbar"><span id="lbCap" class="mute" style="color:#c8d3ff"></span><button id="lbX" aria-label="Închide">Închide</button></div><div class="mid"><img id="lbImg" alt=""></div><div class="lbbar"><button id="lbPrev" aria-label="Poza anterioară" style="font-size:24px;min-width:56px">‹</button><a id="lbOpen" target="_blank" rel="noopener" style="color:#c8d3ff">Deschide mare</a><button id="lbDel">Șterge</button><button id="lbNext" aria-label="Poza următoare" style="font-size:24px;min-width:56px">›</button></div></div>
+  <div id="lb" role="dialog" aria-modal="true" aria-label="Poză din galerie" hidden><div class="lbbar"><span id="lbCap" class="mute" style="color:#c8d3ff"></span><button id="lbX" aria-label="Închide">Închide</button></div><div class="mid"><img id="lbImg" alt=""></div><div class="lbbar"><button id="lbPrev" aria-label="Poza anterioară" style="font-size:24px;min-width:56px">‹</button><a id="lbOpen" target="_blank" rel="noopener" style="color:#c8d3ff">Deschide mare</a><button id="lbDel">Șterge</button><button id="lbNext" aria-label="Poza următoare" style="font-size:24px;min-width:56px">›</button></div></div>
 </section>
 
 <section class="v" id="v-locuri">
@@ -240,6 +240,7 @@ h2{font-size:24px;margin-bottom:10px}h3{font-size:18px;margin-bottom:8px}
 
 <section class="v" id="v-info">
   <style>.taxi{background:var(--deep);color:#fff;border-radius:16px;padding:20px}.taxi .btn{background:var(--tq)}.taxi .btn.alt{background:transparent;color:#fff;border-color:rgba(255,255,255,.4)}.sos b{flex:none}.taxi .addr{font-size:clamp(22px,5vw,32px);font-weight:700;line-height:1.2;margin:8px 0}.sos{display:flex;align-items:center;gap:16px}.sos b{font-size:48px;color:var(--red);line-height:1}.tips li{margin:8px 0}</style>
+  <h2>Informații utile</h2>
   <div class="taxi sec"><span style="color:#c8d3ff">Arată-i taximetristului</span><div class="addr" id="hAddr">Completează adresa hotelului în Setări</div><div id="hName" style="color:#c8d3ff"></div><div class="row" id="hNav" style="margin-top:14px"></div></div>
   <div class="two sec">
     <div class="card"><div class="sos"><b>112</b><div>Numărul unic de urgență în Turcia: poliție, ambulanță, pompieri.</div></div></div>
@@ -342,8 +343,19 @@ header h1{font-family:var(--disp);font-weight:800;font-size:clamp(44px,12vw,76px
 @media(min-width:820px){.kpis{grid-template-columns:2fr 1fr 1fr}.kpis .kme{grid-column:auto}}
 #more{z-index:17}
 #fAdmin[hidden],#admOn[hidden]{display:none}
+/* ---------- audit UI/UX Pro Max: contrast, ținte de atins, feedback ---------- */
+:root{--tq-ink:light-dark(#0b7a72,#3fd0c6);--pos:light-dark(#087a53,#4fd1a0)}
+.ph .pr,.tm{color:var(--tq-ink)}.cat{color:var(--tq-ink);border-color:var(--tq-ink)}
+.taxi .btn{background:#0b7a72}.wxd .pp{color:light-dark(var(--blue),#8fb0ff)}
+.chip{min-height:44px}.me select{min-height:44px}label.chk{min-height:44px}.lnk{min-height:44px}
+.maps{display:inline-flex;align-items:center;min-height:44px;padding:0 4px}
+a,button,input,select,textarea,label,summary{touch-action:manipulation}
+button,a.btn,.chip,#bbar a,#bbar button,.mgrid a,.lnk,.opt{transition:filter .1s}
+button:active,a.btn:active,.chip:active,#bbar a:active,#bbar button:active,.mgrid a:active,.lnk:active,.opt:active{filter:brightness(.9)}
+@media(max-width:899px){html{scroll-padding-bottom:110px}}
+
 .lnk{display:inline-flex;align-items:center;min-height:36px;padding:4px 12px;margin:4px 0;border-radius:99px;background:var(--blue);color:#fff;font-weight:600;font-size:15px;text-decoration:none}.lnk::before{content:"";width:9px;height:9px;border-radius:50%;background:#fff;margin-inline-end:8px;box-shadow:0 0 0 3px rgba(255,255,255,.3)}
-@media(max-width:599px){header h1{font-size:clamp(40px,11.5vw,52px)}.meta{gap:18px;margin-top:10px}.meta b{font-size:20px}.me{margin-top:12px;gap:8px}.me select{max-width:58vw;min-height:40px;padding-block:6px}.cd{font-size:15px}}
+@media(max-width:599px){header h1{font-size:clamp(40px,11.5vw,52px)}.meta{gap:18px;margin-top:10px}.meta b{font-size:20px}.me{margin-top:12px;gap:8px}.me select{max-width:58vw;min-height:44px;padding-block:6px}.cd{font-size:15px}}
 </style>
 <style>#lock{position:fixed;inset:0;z-index:20;background:var(--deep);color:#fff;display:grid;place-items:center;padding:16px}#lock[hidden]{display:none}#lock form{width:min(100%,360px);display:grid;gap:12px}#lock h2{font-size:44px;font-family:var(--disp);font-weight:800}#lock p{margin:0;color:#c8d3ff}</style>
 <div id="lock" hidden><form id="lockF"><h2>Gașca la Istanbul</h2><p>Scrie codul grupului, primit de la organizator.</p><input id="codeIn" autocomplete="off" aria-label="Codul grupului" required><button class="btn red" type="submit">Intră</button></form></div>
@@ -613,7 +625,7 @@ function renderGrup(){
   const ph=id=>S.phones.find(x=>x.id===id)?.phone||'';
   $('#agenda').innerHTML=[...fams()].map(([f,m])=>`<h3 style="margin-top:12px">${esc(famLabel(f))}</h3>`+m.map(p=>{const n=ph(p.id);
     if(editPhone===p.id)return `<div class="ppl"><span class="t">${esc(p.name)}</span><input id="phEdit" type="tel" value="${esc(n)}" placeholder="07…" aria-label="Telefonul lui ${esc(p.name)}"><button class="btn" data-savephone="${esc(p.id)}">Salvează</button></div>`;
-    return `<div class="ppl"><span class="t">${esc(p.name)}${p.kid?' <span class="mute">(copil)</span>':''}<br>${n?`<a href="tel:${esc(n.replace(/[^\d+]/g,''))}">${esc(n)}</a>`:'<span class="mute">fără număr</span>'}</span><div class="acts">${n?`<a class="btn" href="tel:${esc(n.replace(/[^\d+]/g,''))}">Sună</a><a class="btn alt" href="https://wa.me/${esc(waNum(n))}" target="_blank" rel="noopener">WhatsApp</a>`:''}<button class="btn alt" data-editphone="${esc(p.id)}">${n?'Schimbă':'Adaugă număr'}</button></div></div>`}).join('')).join('')||'<p class="mute">Adaugă oamenii în Setări.</p>';
+    return `<div class="ppl"><span class="t">${esc(p.name)}${p.kid?' <span class="mute">(copil)</span>':''}<br>${n?`<span>${esc(n)}</span>`:'<span class="mute">fără număr</span>'}</span><div class="acts">${n?`<a class="btn" href="tel:${esc(n.replace(/[^\d+]/g,''))}">Sună</a><a class="btn alt" href="https://wa.me/${esc(waNum(n))}" target="_blank" rel="noopener">WhatsApp</a>`:''}<button class="btn alt" data-editphone="${esc(p.id)}">${n?'Schimbă':'Adaugă număr'}</button></div></div>`}).join('')).join('')||'<p class="mute">Adaugă oamenii în Setări.</p>';
 }
 let editPhone=null;
 /* ----- hartă ----- */
@@ -649,7 +661,8 @@ let lbI=-1;const phs=()=>[...S.photos].sort((a,b)=>(b.at||0)-(a.at||0));
 function renderPoze(){const api=store&&store.api;if(!api){$('#gal').innerHTML='<p class="mute">Pozele merg doar pe serverul grupului.</p>';return}
   $('#gal').innerHTML=phs().map((p,i)=>`<button data-ph="${i}" aria-label="Poza de la ${esc(p.by?pname(p.by):'')}"><img loading="lazy" src="${esc(api.url(p.id,'thumb'))}" alt=""></button>`).join('')||'<p class="mute">Încă nicio poză. Fiți primii!</p>';
   if(lbI>=0)showLb(lbI)}
-function showLb(i){const l=phs();if(!l.length){$('#lb').hidden=true;lbI=-1;return}lbI=(i+l.length)%l.length;const p=l[lbI],u=store.api.url(p.id,'full');$('#lbImg').src=u;$('#lbOpen').href=u;$('#lbCap').textContent=(lbI+1)+' din '+l.length+'. '+(p.by?pname(p.by)+', ':'')+new Date(p.at||0).toLocaleString('ro-RO',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});$('#lbDel').textContent='Șterge';$('#lb').hidden=false}
+let lbFrom=null;
+function showLb(i){if($('#lb').hidden){lbFrom=document.activeElement;setTimeout(()=>$('#lbX').focus(),0)}const l=phs();if(!l.length){$('#lb').hidden=true;lbI=-1;return}lbI=(i+l.length)%l.length;const p=l[lbI],u=store.api.url(p.id,'full');$('#lbImg').src=u;$('#lbOpen').href=u;$('#lbCap').textContent=(lbI+1)+' din '+l.length+'. '+(p.by?pname(p.by)+', ':'')+new Date(p.at||0).toLocaleString('ro-RO',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});$('#lbDel').textContent='Șterge';$('#lb').hidden=false}
 async function shrink(file,max,q){let img;try{img=await createImageBitmap(file,{imageOrientation:'from-image'})}catch(e){img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('format necunoscut'));i.src=URL.createObjectURL(file)})}
   const k=Math.min(1,max/Math.max(img.width,img.height)),w=Math.round(img.width*k),h=Math.round(img.height*k),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);
   const b=await new Promise(r=>c.toBlob(r,'image/jpeg',q));if(!b)throw new Error('nu pot citi poza');return{b,w,h}}
@@ -677,8 +690,10 @@ function route(){const h=location.hash.slice(1);view=TABS.some(t=>t[0]===h)?h:'p
 addEventListener('hashchange',route);
 $('#meSel').onchange=e=>{me=e.target.value;ls.set('me',me);render()};
 /* convertor */
-$('#fab').onclick=()=>{const c=$('#conv');c.hidden=!c.hidden;if(!c.hidden){renderConv();$('#cvAmt').focus()}};
-$('#convX').onclick=()=>$('#conv').hidden=true;
+const setConv=o=>{$('#conv').hidden=!o;$('#fab').setAttribute('aria-expanded',String(o));if(o){renderConv();$('#cvAmt').focus()}};
+$('#fab').onclick=()=>setConv($('#conv').hidden);
+$('#convX').onclick=()=>{setConv(false);$('#fab').focus()};
+addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#conv').hidden){setConv(false);$('#fab').focus()}if(!$('#more').hidden){closeMore();$('#moreBtn').focus()}});
 $('#cvAmt').oninput=renderConv;$('#cvCur').onchange=renderConv;
 /* anunțuri */
 const toggleHere=n=>{if(!me){warn('Alege întâi cine ești, sus la „Eu sunt”.');return}const id=n+'_'+me;if(S.here.some(h=>h.id===id))store.del('here',id);else store.put('here',id,{note:n,person:me,at:Date.now()})};
@@ -692,9 +707,10 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)keepAwake(
 /* poze */
 $('#phFile').onchange=e=>{if(e.target.files.length)uploadPhotos(e.target.files)};
 $('#gal').onclick=e=>{const b=e.target.closest('[data-ph]');if(b)showLb(+b.dataset.ph)};
-$('#lbX').onclick=()=>{$('#lb').hidden=true;lbI=-1};$('#lbPrev').onclick=()=>showLb(lbI-1);$('#lbNext').onclick=()=>showLb(lbI+1);
+const closeLb=()=>{$('#lb').hidden=true;lbI=-1;lbFrom&&lbFrom.focus&&lbFrom.focus()};
+$('#lbX').onclick=closeLb;$('#lbPrev').onclick=()=>showLb(lbI-1);$('#lbNext').onclick=()=>showLb(lbI+1);
 $('#lbDel').onclick=e=>{const b=e.currentTarget;if(b.textContent!=='Sigur ștergi?'){b.textContent='Sigur ștergi?';return}const p=phs()[lbI];if(p)store.api.delPhoto(p.id).then(()=>showLb(lbI)).catch(werr)};
-addEventListener('keydown',e=>{if($('#lb').hidden)return;if(e.key==='Escape'){$('#lb').hidden=true;lbI=-1}else if(e.key==='ArrowLeft')showLb(lbI-1);else if(e.key==='ArrowRight')showLb(lbI+1)});
+addEventListener('keydown',e=>{if($('#lb').hidden)return;if(e.key==='Escape'){closeLb()}else if(e.key==='ArrowLeft')showLb(lbI-1);else if(e.key==='ArrowRight')showLb(lbI+1)});
 $('#fExp').onsubmit=e=>{e.preventDefault();if(!store||!S.settings)return;const a=+$('#eAmt').value;if(!(a>0)||!split.length){warn('Pune o sumă și alege cel puțin un om la împărțire.');return}
   store.put('expenses',uid(),{kind:'expense',desc:$('#eDesc').value.trim(),amount:a,cur:$('#eCur').value,payer:$('#ePay').value,split:[...split],at:Date.now(),by:me||null});
   $('#eDesc').value='';$('#eAmt').value='';$('#banner').style.display='none'};
