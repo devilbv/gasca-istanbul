@@ -63,17 +63,15 @@ function send(res, code, obj) {
   res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
   res.end(JSON.stringify(obj));
 }
+const norm = v => { let x = String(v || ''); try { x = decodeURIComponent(x); } catch (e) {} return x.normalize('NFD').replace(/\p{M}/gu, '').trim().toLowerCase(); };   // fără diacritice, spații sau majuscule
+function same(a, b) { return crypto.timingSafeEqual(crypto.createHash('sha256').update(norm(a)).digest(), crypto.createHash('sha256').update(norm(b)).digest()); }
 function okCode(req, url) {
   if (!GROUP_CODE) return true;
-  const got = String(req.headers['x-group-code'] || url.searchParams.get('code') || '');
-  const a = crypto.createHash('sha256').update(got).digest(), b = crypto.createHash('sha256').update(GROUP_CODE).digest();
-  return crypto.timingSafeEqual(a, b);
+  return same(req.headers['x-group-code'] || url.searchParams.get('code') || '', GROUP_CODE);
 }
 function okAdmin(req) {
   if (!ADMIN_CODE) return true;
-  const got = String(req.headers['x-admin-code'] || '');
-  const a = crypto.createHash('sha256').update(got).digest(), b = crypto.createHash('sha256').update(ADMIN_CODE).digest();
-  return crypto.timingSafeEqual(a, b);
+  return same(req.headers['x-admin-code'] || '', ADMIN_CODE);
 }
 const ADMIN_COLS = new Set(['trip']);   // ce poate schimba doar organizatorul
 function readBody(req, max = MAX_BODY, raw = false) {

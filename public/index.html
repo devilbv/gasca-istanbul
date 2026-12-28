@@ -252,7 +252,7 @@ h2{font-size:24px;margin-bottom:10px}h3{font-size:18px;margin-bottom:8px}
 <section class="v" id="v-setari">
   <h2>Setări excursie</h2>
   <p class="mute" style="margin-top:0">Ce schimbi aici se vede la toată gașca.</p>
-  <form id="fAdmin" class="card sec grid" hidden><h3 style="margin:0">Setările le schimbă organizatorul</h3><p class="mute" style="margin:0">Le poți vedea, dar pentru a le salva ai nevoie de codul organizatorului.</p><div class="row"><input id="admIn" autocomplete="off" aria-label="Codul organizatorului" placeholder="Codul organizatorului" style="flex:1 1 180px"><button class="btn" type="submit">Deblochează</button></div><span class="mute" id="admMsg" role="status"></span></form>
+  <form id="fAdmin" class="card sec grid" hidden><h3 style="margin:0">Setările le schimbă organizatorul</h3><p class="mute" style="margin:0">Le poți vedea, dar pentru a le salva ai nevoie de codul organizatorului.</p><div class="row"><input id="admIn" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Codul organizatorului" placeholder="Codul organizatorului" style="flex:1 1 180px"><button class="btn" type="submit">Deblochează</button></div><span class="mute" id="admMsg" role="status"></span></form>
   <p class="mute sec" id="admOn" hidden>Ești organizator pe acest telefon. <button type="button" class="x" id="admOff" style="font-size:15px;width:auto;padding:0 4px;text-decoration:underline">Blochează din nou</button></p>
   <form id="fSet" class="grid"><fieldset id="setFields" style="border:0;padding:0;margin:0;min-width:0;display:grid;gap:10px">
     <div class="card grid">
@@ -358,7 +358,7 @@ button:active,a.btn:active,.chip:active,#bbar a:active,#bbar button:active,.mgri
 @media(max-width:599px){header h1{font-size:clamp(40px,11.5vw,52px)}.meta{gap:18px;margin-top:10px}.meta b{font-size:20px}.me{margin-top:12px;gap:8px}.me select{max-width:58vw;min-height:44px;padding-block:6px}.cd{font-size:15px}}
 </style>
 <style>#lock{position:fixed;inset:0;z-index:20;background:var(--deep);color:#fff;display:grid;place-items:center;padding:16px}#lock[hidden]{display:none}#lock form{width:min(100%,360px);display:grid;gap:12px}#lock h2{font-size:44px;font-family:var(--disp);font-weight:800}#lock p{margin:0;color:#c8d3ff}</style>
-<div id="lock" hidden><form id="lockF"><h2>Gașca la Istanbul</h2><p>Scrie codul grupului, primit de la organizator.</p><input id="codeIn" autocomplete="off" aria-label="Codul grupului" required><button class="btn red" type="submit">Intră</button></form></div>
+<div id="lock" hidden><form id="lockF"><h2>Gașca la Istanbul</h2><p>Scrie codul grupului, primit de la organizator.</p><input id="codeIn" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Codul grupului" aria-describedby="codeMsg" required><p id="codeMsg" role="alert" style="margin:0;color:#ffb4b0;font-weight:600"></p><button class="btn red" type="submit">Intră</button></form></div>
 
 <script>
 {
@@ -404,7 +404,7 @@ function apiStore(base){
   const snap=ls.get('snap',null);if(snap){for(const c in snap)for(const id in snap[c])colOf(c).set(id,snap[c][id]);outbox.forEach(apply);loaded=true}
   function status(){const n=outbox.length,el=$('#net');el.hidden=online&&!n;el.textContent=(online?'':'Fără internet: vezi ultimele date salvate')+(n?(online?'':'. ')+n+(n===1?' modificare așteaptă':' modificări așteaptă')+' internetul':'')}
   async function req(method,url,body,raw){
-    const r=await fetch(base+url,{method,headers:{'Content-Type':raw?'image/jpeg':'application/json','X-Group-Code':code(),'X-Admin-Code':ls.get('admin','')},body:raw||(body?JSON.stringify({data:body}):undefined)});
+    const r=await fetch(base+url,{method,headers:{'Content-Type':raw?'image/jpeg':'application/json','X-Group-Code':encodeURIComponent(code()),'X-Admin-Code':encodeURIComponent(ls.get('admin',''))},body:raw||(body?JSON.stringify({data:body}):undefined)});
     if(r.status===401){askCode();throw new Error('cod')}
     if(!r.ok){let m='eroare '+r.status;try{m=(await r.json()).error||m}catch(e){}throw new Error(m)}
     return r.json();
@@ -424,7 +424,7 @@ function apiStore(base){
     await flush();
     if(outbox.length){if(loaded)emitAll();status();return}
     try{
-      const rows=await req('GET','/api/items');online=true;
+      const rows=await req('GET','/api/items');online=true;codeTried=false;
       Object.keys(cache).forEach(k=>cache[k].clear());rows.forEach(r=>colOf(r.col).set(r.id,r.data||{}));
       loaded=true;$('#banner').style.display='none';saveSnap();emitAll();openLive();
     }catch(e){if(isNet(e)){online=false;if(loaded)emitAll()}else if(e.message!=='cod')warn('Nu pot citi datele ('+e.message+').')}
@@ -438,8 +438,9 @@ function apiStore(base){
       if(m.type==='put'){colOf(m.col).set(m.id,m.data||{})}else if(m.type==='del'){colOf(m.col).delete(m.id)}else return;
       saveSnap();emit(m.col)};
   }
-  function askCode(){const l=$('#lock');l.hidden=false;$('#codeIn').focus()}
-  $('#lockF').onsubmit=e=>{e.preventDefault();ls.set('code',$('#codeIn').value.trim());$('#lock').hidden=true;if(es){es.close();es=null}loadAll()};
+  let codeTried=false;
+  function askCode(){const l=$('#lock');l.hidden=false;$('#codeMsg').textContent=codeTried?'Codul nu e corect. Verifică-l în mesajul de pe grup (literele mari, mici sau diacriticele nu contează).':'';codeTried=false;$('#codeIn').focus()}
+  $('#lockF').onsubmit=e=>{e.preventDefault();ls.set('code',$('#codeIn').value.trim());codeTried=true;$('#codeMsg').textContent='Verific…';$('#lock').hidden=true;if(es){es.close();es=null}loadAll()};
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadAll()});
   addEventListener('online',loadAll);addEventListener('offline',()=>{online=false;status()});
   setInterval(()=>{if(!document.hidden)loadAll()},60000);
