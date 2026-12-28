@@ -67,7 +67,8 @@ const norm = v => { let x = String(v || ''); try { x = decodeURIComponent(x); } 
 function same(a, b) { return crypto.timingSafeEqual(crypto.createHash('sha256').update(norm(a)).digest(), crypto.createHash('sha256').update(norm(b)).digest()); }
 function okCode(req, url) {
   if (!GROUP_CODE) return true;
-  return same(req.headers['x-group-code'] || url.searchParams.get('code') || '', GROUP_CODE);
+  const got = req.headers['x-group-code'] || url.searchParams.get('code') || '';
+  return GROUP_CODE.split(',').filter(c => c.trim()).some(c => same(got, c));   // mai multe coduri valabile, separate prin virgulă
 }
 function okAdmin(req) {
   if (!ADMIN_CODE) return true;
