@@ -1,5 +1,5 @@
 // Gașca la Istanbul: păstrează aplicația în telefon, ca să meargă și fără internet.
-const V = 'gasca-v12';
+const V = 'gasca-v13';
 const SHELL = ['/', '/config.js', '/hero.jpg', '/hero-sm.jpg', '/manifest.webmanifest', '/icon-192.png'];
 
 self.addEventListener('install', e => {
@@ -35,6 +35,7 @@ self.addEventListener('fetch', e => {
   if (r.method !== 'GET') return;
   const u = new URL(r.url);
   if (u.origin === location.origin) {
+    if (u.pathname.endsWith('/video')) return;                                         // video: direct din rețea, cu derulare
     if (u.pathname.startsWith('/api/photos/')) return e.respondWith(cacheFirst(r));   // pozele nu se schimbă
     if (u.pathname.startsWith('/api/')) return;                                        // datele le ține aplicația
     if (r.mode === 'navigate') return e.respondWith(networkFirst(r, '/'));

@@ -15,14 +15,18 @@ const ADMIN_CODE = (process.env.ADMIN_CODE || '').trim();          // codul orga
 const ORIGINS = (process.env.ALLOWED_ORIGINS || '').split(',').map(s => s.trim()).filter(Boolean); // gol = aceeași adresă + orice
 const MAX_BODY = 64 * 1024, MAX_ITEMS = 5000;
 const PHOTO_DIR = path.join(DATA_DIR, 'photos');
-const MAX_PHOTO = 6 * 1024 * 1024, MAX_PHOTO_FILES = 6000, MAX_PHOTO_BYTES = 4 * 1024 * 1024 * 1024;
+const MAX_PHOTO = 6 * 1024 * 1024, MAX_PHOTO_FILES = 6000;
+const MAX_PHOTO_BYTES = (+process.env.MAX_MEDIA_GB || 15) * 1024 * 1024 * 1024;   // poze + video, în total
+const MAX_VIDEO = (+process.env.MAX_VIDEO_MB || 500) * 1024 * 1024, CHUNK_MAX = 9 * 1024 * 1024;
+const VIDEO_EXT = { mp4: 'video/mp4', mov: 'video/quicktime', webm: 'video/webm' };
+const uploads = new Map();   // video în curs de încărcare: id -> { next, size, ext }
 const KEY = /^[A-Za-z0-9_-]{1,64}$/;
 
 // ---------- date ----------
 fs.mkdirSync(DATA_DIR, { recursive: true });
 fs.mkdirSync(PHOTO_DIR, { recursive: true });
 let photoFiles = 0, photoBytes = 0;
-for (const f of fs.readdirSync(PHOTO_DIR)) { try { photoBytes += fs.statSync(path.join(PHOTO_DIR, f)).size; photoFiles++; } catch (e) {} }
+for (const f of fs.readdirSync(PHOTO_DIR)) { if (f.endsWith('.part')) { try { fs.unlinkSync(path.join(PHOTO_DIR, f)); } catch (e) {} continue; } try { photoBytes += fs.statSync(path.join(PHOTO_DIR, f)).size; photoFiles++; } catch (e) {} }
 let db = {};
 if (fs.existsSync(DB_FILE)) {
   try { db = JSON.parse(fs.readFileSync(DB_FILE, 'utf8')); } catch (e) { console.error('db.json stricat, îl păstrez ca db.broken.json'); fs.copyFileSync(DB_FILE, DB_FILE + '.broken.json'); db = {}; }
@@ -55,7 +59,7 @@ function cors(req, res) {
     res.setHeader('Access-Control-Allow-Origin', o);
     res.setHeader('Vary', 'Origin');
     res.setHeader('Access-Control-Allow-Methods', 'GET,PUT,DELETE,OPTIONS');
-    res.setHeader('Access-Control-Allow-Headers', 'Content-Type,X-Group-Code,X-Admin-Code');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type,X-Group-Code,X-Admin-Code,Range');
     res.setHeader('Access-Control-Max-Age', '86400');
   }
 }
@@ -118,10 +122,49 @@ const server = http.createServer(async (req, res) => {
 
 
   // ---------- poze ----------
-  const ph = url.pathname.match(/^\/api\/photos\/([A-Za-z0-9_-]{1,64})(?:\/(full|thumb))?$/);
+  const ph = url.pathname.match(/^\/api\/photos\/([A-Za-z0-9_-]{1,64})(?:\/(full|thumb|video))?$/);
   if (ph) {
     const [id, kind] = [ph[1], ph[2]];
     const file = k => path.join(PHOTO_DIR, id + '_' + k + '.jpg');
+    const videoFile = () => { for (const e in VIDEO_EXT) { const f = path.join(PHOTO_DIR, id + '_video.' + e); if (fs.existsSync(f)) return [f, e]; } return null; };
+    // ---- video: redare cu Range (iPhone are nevoie de el) ----
+    if (req.method === 'GET' && kind === 'video') {
+      const v = videoFile(); if (!v) { res.writeHead(404); return res.end(); }
+      const [f, ext] = v, size = fs.statSync(f).size, rg = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '');
+      const head = { 'Content-Type': VIDEO_EXT[ext], 'Accept-Ranges': 'bytes', 'Cache-Control': 'private, max-age=31536000, immutable', 'X-Content-Type-Options': 'nosniff' };
+      if (rg) {
+        let start = rg[1] === '' ? Math.max(0, size - (+rg[2] || 0)) : +rg[1], end = rg[1] !== '' && rg[2] !== '' ? Math.min(+rg[2], size - 1) : size - 1;
+        if (start >= size || start > end) { res.writeHead(416, { 'Content-Range': 'bytes */' + size }); return res.end(); }
+        res.writeHead(206, { ...head, 'Content-Range': `bytes ${start}-${end}/${size}`, 'Content-Length': end - start + 1 });
+        return fs.createReadStream(f, { start, end }).pipe(res);
+      }
+      res.writeHead(200, { ...head, 'Content-Length': size });
+      return fs.createReadStream(f).pipe(res);
+    }
+    // ---- video: încărcare în bucăți (merge și pe internet slab de telefon) ----
+    if (req.method === 'PUT' && kind === 'video') {
+      const part = +url.searchParams.get('part'), parts = +url.searchParams.get('parts'), ext = String(url.searchParams.get('ext') || '').toLowerCase();
+      if (!Number.isInteger(part) || !Number.isInteger(parts) || part < 0 || parts < 1 || part >= parts || !VIDEO_EXT[ext]) return send(res, 400, { error: 'parametri_video' });
+      let buf;
+      try { buf = await readBody(req, CHUNK_MAX, true); } catch (e) { return send(res, 413, { error: 'bucata_prea_mare' }); }
+      const tmp = path.join(PHOTO_DIR, id + '_video.part');
+      let u = uploads.get(id);
+      if (part === 0) {
+        const isMp4 = buf.length > 12 && buf.toString('latin1', 4, 8) === 'ftyp', isWebm = buf.length > 4 && buf.readUInt32BE(0) === 0x1A45DFA3;
+        if (!(isMp4 || isWebm)) return send(res, 415, { error: 'format_video_necunoscut' });
+        if (videoFile() || (!u && photoFiles >= MAX_PHOTO_FILES)) return send(res, 409, { error: 'video_exista' });
+        fs.writeFileSync(tmp, buf); u = { next: 1, size: buf.length, ext }; uploads.set(id, u);
+      } else {
+        if (!u || u.ext !== ext) return send(res, 409, { error: 'incarcare_necunoscuta', next: 0 });
+        if (part < u.next) return send(res, 200, { ok: true, next: u.next });            // bucată trimisă de două ori
+        if (part !== u.next) return send(res, 409, { error: 'ordine', next: u.next });
+        if (u.size + buf.length > MAX_VIDEO) { uploads.delete(id); try { fs.unlinkSync(tmp); } catch (e) {} return send(res, 413, { error: 'video_prea_mare' }); }
+        if (photoBytes + u.size + buf.length > MAX_PHOTO_BYTES) { uploads.delete(id); try { fs.unlinkSync(tmp); } catch (e) {} return send(res, 507, { error: 'spatiu_plin' }); }
+        fs.appendFileSync(tmp, buf); u.size += buf.length; u.next++;
+      }
+      if (part === parts - 1) { fs.renameSync(tmp, path.join(PHOTO_DIR, id + '_video.' + ext)); photoBytes += u.size; photoFiles++; uploads.delete(id); return send(res, 200, { ok: true, done: true, size: u.size }); }
+      return send(res, 200, { ok: true, next: u.next });
+    }
     if (req.method === 'GET' && kind) {
       return fs.stat(file(kind), (err, st) => {
         if (err) { res.writeHead(404); return res.end(); }
@@ -141,7 +184,9 @@ const server = http.createServer(async (req, res) => {
       return send(res, 200, { ok: true });
     }
     if (req.method === 'DELETE' && !kind) {
-      for (const k of ['full', 'thumb']) { try { const sz = fs.statSync(file(k)).size; fs.unlinkSync(file(k)); photoBytes -= sz; photoFiles--; } catch (e) {} }
+      const vf = videoFile(); const files = [file('full'), file('thumb')].concat(vf ? [vf[0]] : []);
+      for (const f of files) { try { const sz = fs.statSync(f).size; fs.unlinkSync(f); photoBytes -= sz; photoFiles--; } catch (e) {} }
+      try { fs.unlinkSync(path.join(PHOTO_DIR, id + '_video.part')); } catch (e) {} uploads.delete(id);
       if (db.photos) { delete db.photos[id]; if (!Object.keys(db.photos).length) delete db.photos; save(); }
       broadcast({ type: 'del', col: 'photos', id });
       return send(res, 200, { ok: true });

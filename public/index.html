@@ -63,7 +63,7 @@ nav a.on{background:#fff;color:var(--blue)}
   </div>
 </header>
 <nav id="topnav"><div class="wrap" id="tabs"></div></nav>
-<nav id="bbar" aria-label="Meniu"><a href="#program" data-v="program"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Program</a><a href="#grup" data-v="grup"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.3"/><path d="M2.8 20c.8-3.5 3.3-5.4 6.2-5.4s5.4 1.9 6.2 5.4"/><circle cx="17.2" cy="9" r="2.6"/><path d="M16.5 14.4c2.6-.1 4.4 1.5 5 4.3"/></svg>Grup</a><a href="#bani" data-v="bani" class="mid"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2.2"/><path d="M3 10h18"/><circle cx="16.5" cy="14.5" r="1.3"/></svg>Bani</a><a href="#harta" data-v="harta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.8-6-6.8-11.3a6.8 6.8 0 0 1 13.6 0C18.8 15 12 21 12 21z"/><circle cx="12" cy="9.7" r="2.4"/></svg>Hartă</a><button type="button" id="moreBtn" aria-expanded="false" aria-controls="more"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg>Mai mult</button></nav><div id="more" hidden><div class="mgrid"><a href="#masini" data-v="masini"><b>Mașini</b><span>echipaje și acte</span></a><a href="#locuri" data-v="locuri"><b>Locuri</b><span>ce vrem să vedem</span></a><a href="#poze" data-v="poze"><b>Poze</b><span>galeria grupului</span></a><a href="#fraze" data-v="fraze"><b>Fraze</b><span>turca de zi cu zi</span></a><a href="#info" data-v="info"><b>Info</b><span>hotel, urgențe</span></a><a href="#setari" data-v="setari"><b>Setări</b><span>oameni, curs, date</span></a></div></div>
+<nav id="bbar" aria-label="Meniu"><a href="#program" data-v="program"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Program</a><a href="#grup" data-v="grup"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.3"/><path d="M2.8 20c.8-3.5 3.3-5.4 6.2-5.4s5.4 1.9 6.2 5.4"/><circle cx="17.2" cy="9" r="2.6"/><path d="M16.5 14.4c2.6-.1 4.4 1.5 5 4.3"/></svg>Grup</a><a href="#bani" data-v="bani" class="mid"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2.2"/><path d="M3 10h18"/><circle cx="16.5" cy="14.5" r="1.3"/></svg>Bani</a><a href="#harta" data-v="harta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.8-6-6.8-11.3a6.8 6.8 0 0 1 13.6 0C18.8 15 12 21 12 21z"/><circle cx="12" cy="9.7" r="2.4"/></svg>Hartă</a><button type="button" id="moreBtn" aria-expanded="false" aria-controls="more"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg>Mai mult</button></nav><div id="more" hidden><div class="mgrid"><a href="#masini" data-v="masini"><b>Mașini</b><span>echipaje și acte</span></a><a href="#locuri" data-v="locuri"><b>Locuri</b><span>ce vrem să vedem</span></a><a href="#poze" data-v="poze"><b>Poze</b><span>poze și video</span></a><a href="#fraze" data-v="fraze"><b>Fraze</b><span>turca de zi cu zi</span></a><a href="#info" data-v="info"><b>Info</b><span>hotel, urgențe</span></a><a href="#setari" data-v="setari"><b>Setări</b><span>oameni, curs, date</span></a></div></div>
 <div id="banner" role="alert"></div>
 <style>#net{background:#f2c14e;color:#2b2100;padding:8px 16px;font-size:14px;font-weight:500}#net[hidden]{display:none}
 #pin{background:var(--card);border-bottom:1px solid var(--line)}#pin[hidden]{display:none}#pin .wrap{display:flex;gap:10px;align-items:center;padding-top:10px;padding-bottom:10px;flex-wrap:wrap}#pin .tx{flex:1 1 220px}#pin b{display:block}
@@ -205,12 +205,13 @@ h2{font-size:24px;margin-bottom:10px}h3{font-size:18px;margin-bottom:8px}
 
 <section class="v" id="v-poze">
   <style>.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(31%,160px),1fr));gap:6px}.gal button{padding:0;border-radius:10px;overflow:hidden;aspect-ratio:1;background:var(--line);min-height:0}.gal img{width:100%;height:100%;object-fit:cover;display:block}
-  #lb{position:fixed;inset:0;z-index:30;background:#050a1e;color:#fff;display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100vh;height:100dvh}#lb[hidden]{display:none}#lb img{max-width:100%;max-height:100%;object-fit:contain;display:block}#lb .lbbar{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:10px 12px}#lb .lbbar button{background:rgba(255,255,255,.12);color:#fff}#lb .mid{min-height:0;display:flex;align-items:center;justify-content:center;padding:0 8px;overflow:hidden}</style>
-  <h2>Poze</h2>
-  <div class="card sec"><label for="phFile" class="btn" style="display:inline-flex;align-items:center;justify-content:center;color:#fff;margin:0;cursor:pointer;font-size:16px">Adaugă poze</label><input id="phFile" type="file" accept="image/*" multiple hidden>
+  #lb{position:fixed;inset:0;z-index:30;background:#050a1e;color:#fff;display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100vh;height:100dvh}#lb[hidden]{display:none}#lb img,#lb video{max-width:100%;max-height:100%;object-fit:contain;display:block}#lb [hidden]{display:none}
+  .gal .vid{position:relative}.gal .vid .ph0{width:100%;height:100%;display:grid;place-items:center;background:#0d1b4c}.gal .vid .play{position:absolute;inset:0;margin:auto;width:46px;height:46px;border-radius:50%;background:rgba(13,27,76,.72);display:grid;place-items:center;pointer-events:none}.gal .vid .play::after{content:"";margin-left:4px;border-left:15px solid #fff;border-top:9px solid transparent;border-bottom:9px solid transparent}.gal .vid .dur{position:absolute;right:6px;bottom:6px;background:rgba(0,0,0,.65);color:#fff;font-size:12px;font-weight:600;border-radius:6px;padding:1px 6px;pointer-events:none}#lb .lbbar{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:10px 12px}#lb .lbbar button{background:rgba(255,255,255,.12);color:#fff}#lb .mid{min-height:0;display:flex;align-items:center;justify-content:center;padding:0 8px;overflow:hidden}</style>
+  <h2>Poze și video</h2>
+  <div class="card sec"><label for="phFile" class="btn" style="display:inline-flex;align-items:center;justify-content:center;color:#fff;margin:0;cursor:pointer;font-size:16px">Adaugă poze sau video</label><input id="phFile" type="file" accept="image/*,video/*" multiple hidden>
   <span class="mute" id="phMsg" role="status" style="margin-inline-start:10px"></span></div>
   <div class="gal sec" id="gal"></div>
-  <div id="lb" role="dialog" aria-modal="true" aria-label="Poză din galerie" hidden><div class="lbbar"><span id="lbCap" class="mute" style="color:#c8d3ff"></span><button id="lbX" aria-label="Închide">Închide</button></div><div class="mid"><img id="lbImg" alt=""></div><div class="lbbar"><button id="lbPrev" aria-label="Poza anterioară" style="font-size:24px;min-width:56px">‹</button><a id="lbOpen" target="_blank" rel="noopener" style="color:#c8d3ff">Deschide mare</a><button id="lbDel">Șterge</button><button id="lbNext" aria-label="Poza următoare" style="font-size:24px;min-width:56px">›</button></div></div>
+  <div id="lb" role="dialog" aria-modal="true" aria-label="Poză din galerie" hidden><div class="lbbar"><span id="lbCap" class="mute" style="color:#c8d3ff"></span><button id="lbX" aria-label="Închide">Închide</button></div><div class="mid"><img id="lbImg" alt=""><video id="lbVid" controls playsinline preload="metadata" hidden></video></div><div class="lbbar"><button id="lbPrev" aria-label="Poza anterioară" style="font-size:24px;min-width:56px">‹</button><a id="lbOpen" target="_blank" rel="noopener" style="color:#c8d3ff">Deschide mare</a><button id="lbDel">Șterge</button><button id="lbNext" aria-label="Poza următoare" style="font-size:24px;min-width:56px">›</button></div></div>
 </section>
 
 <section class="v" id="v-locuri">
@@ -404,7 +405,7 @@ function apiStore(base){
   const snap=ls.get('snap',null);if(snap){for(const c in snap)for(const id in snap[c])colOf(c).set(id,snap[c][id]);outbox.forEach(apply);loaded=true}
   function status(){const n=outbox.length,el=$('#net');el.hidden=online&&!n;el.textContent=(online?'':'Fără internet: vezi ultimele date salvate')+(n?(online?'':'. ')+n+(n===1?' modificare așteaptă':' modificări așteaptă')+' internetul':'')}
   async function req(method,url,body,raw){
-    const r=await fetch(base+url,{method,headers:{'Content-Type':raw?'image/jpeg':'application/json','X-Group-Code':encodeURIComponent(code()),'X-Admin-Code':encodeURIComponent(ls.get('admin',''))},body:raw||(body?JSON.stringify({data:body}):undefined)});
+    const r=await fetch(base+url,{method,headers:{'Content-Type':raw?(raw.type||'application/octet-stream'):'application/json','X-Group-Code':encodeURIComponent(code()),'X-Admin-Code':encodeURIComponent(ls.get('admin',''))},body:raw||(body?JSON.stringify({data:body}):undefined)});
     if(r.status===401){askCode();throw new Error('cod')}
     if(!r.ok){let m='eroare '+r.status;try{m=(await r.json()).error||m}catch(e){}throw new Error(m)}
     return r.json();
@@ -456,6 +457,7 @@ function apiStore(base){
     putDoc(p,o){const[c,id]=split(p);op('PUT',c,id,o)},
     api:{url:(id,k)=>base+'/api/photos/'+enc(id)+'/'+k+'?code='+enc(code()),
       up:(id,k,blob)=>req('PUT','/api/photos/'+enc(id)+'/'+k,null,blob),
+      chunk:(id,part,parts,ext,blob)=>req('PUT','/api/photos/'+enc(id)+'/video?part='+part+'&parts='+parts+'&ext='+ext,null,blob.type?blob:new Blob([blob],{type:'application/octet-stream'})),
       delPhoto:id=>req('DELETE','/api/photos/'+enc(id)).then(()=>{colOf('photos').delete(id);emit('photos');saveSnap()}),
       online:()=>online&&navigator.onLine!==false,
       admin:async()=>{try{return await req('GET','/api/admin')}catch(e){return null}}}
@@ -660,17 +662,42 @@ function keepAwake(){try{if(watchId!=null&&navigator.wakeLock&&!document.hidden)
 /* ----- poze ----- */
 let lbI=-1;const phs=()=>[...S.photos].sort((a,b)=>(b.at||0)-(a.at||0));
 function renderPoze(){const api=store&&store.api;if(!api){$('#gal').innerHTML='<p class="mute">Pozele merg doar pe serverul grupului.</p>';return}
-  $('#gal').innerHTML=phs().map((p,i)=>`<button data-ph="${i}" aria-label="Poza de la ${esc(p.by?pname(p.by):'')}"><img loading="lazy" src="${esc(api.url(p.id,'thumb'))}" alt=""></button>`).join('')||'<p class="mute">Încă nicio poză. Fiți primii!</p>';
+  const mmss=d=>{d=Math.round(d||0);return Math.floor(d/60)+':'+String(d%60).padStart(2,'0')};
+  $('#gal').innerHTML=phs().map((p,i)=>p.kind==='video'?`<button data-ph="${i}" class="vid" aria-label="Video de la ${esc(p.by?pname(p.by):'')}${p.dur?', '+mmss(p.dur):''}">${p.thumb?`<img loading="lazy" src="${esc(api.url(p.id,'thumb'))}" alt="">`:'<span class="ph0"></span>'}<span class="play"></span>${p.dur?`<span class="dur">${mmss(p.dur)}</span>`:''}</button>`:`<button data-ph="${i}" aria-label="Poza de la ${esc(p.by?pname(p.by):'')}"><img loading="lazy" src="${esc(api.url(p.id,'thumb'))}" alt=""></button>`).join('')||'<p class="mute">Încă nicio poză sau video. Fiți primii!</p>';
   if(lbI>=0)showLb(lbI)}
 let lbFrom=null;
-function showLb(i){if($('#lb').hidden){lbFrom=document.activeElement;setTimeout(()=>$('#lbX').focus(),0)}const l=phs();if(!l.length){$('#lb').hidden=true;lbI=-1;return}lbI=(i+l.length)%l.length;const p=l[lbI],u=store.api.url(p.id,'full');$('#lbImg').src=u;$('#lbOpen').href=u;$('#lbCap').textContent=(lbI+1)+' din '+l.length+'. '+(p.by?pname(p.by)+', ':'')+new Date(p.at||0).toLocaleString('ro-RO',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});$('#lbDel').textContent='Șterge';$('#lb').hidden=false}
+function showLb(i){if($('#lb').hidden){lbFrom=document.activeElement;setTimeout(()=>$('#lbX').focus(),0)}const l=phs();if(!l.length){$('#lb').hidden=true;lbI=-1;return}lbI=(i+l.length)%l.length;const p=l[lbI],isV=p.kind==='video',u=store.api.url(p.id,isV?'video':'full'),vid=$('#lbVid');
+  vid.pause();$('#lbImg').hidden=isV;vid.hidden=!isV;if(isV){if(vid.dataset.id!==p.id){vid.dataset.id=p.id;vid.poster=p.thumb?store.api.url(p.id,'thumb'):'';vid.src=u}}else{vid.removeAttribute('src');vid.dataset.id='';vid.load();$('#lbImg').src=u}$('#lbOpen').href=u;$('#lbCap').textContent=(lbI+1)+' din '+l.length+'. '+(p.by?pname(p.by)+', ':'')+new Date(p.at||0).toLocaleString('ro-RO',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});$('#lbDel').textContent='Șterge';$('#lb').hidden=false}
 async function shrink(file,max,q){let img;try{img=await createImageBitmap(file,{imageOrientation:'from-image'})}catch(e){img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('format necunoscut'));i.src=URL.createObjectURL(file)})}
   const k=Math.min(1,max/Math.max(img.width,img.height)),w=Math.round(img.width*k),h=Math.round(img.height*k),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);
   const b=await new Promise(r=>c.toBlob(r,'image/jpeg',q));if(!b)throw new Error('nu pot citi poza');return{b,w,h}}
-async function uploadPhotos(files){const api=store&&store.api,msg=$('#phMsg');if(!api)return;if(!api.online()){msg.textContent='Pozele se pot încărca doar cu internet.';return}
-  let ok=0,bad=0;for(const [i,f] of [...files].entries()){msg.textContent='Se încarcă '+(i+1)+' din '+files.length+'…';
-    try{const id=uid(),full=await shrink(f,1600,.82),th=await shrink(f,480,.7);await api.up(id,'full',full.b);await api.up(id,'thumb',th.b);store.put('photos',id,{by:me||null,at:Date.now(),w:full.w,h:full.h});ok++}catch(e){bad++;console.log(e)}}
-  msg.textContent=ok+(ok===1?' poză încărcată':' poze încărcate')+(bad?' · '+bad+' nu s-au putut încărca':'');$('#phFile').value=''}
+const isVideo=f=>/^video\//.test(f.type)||/\.(mov|mp4|m4v|webm)$/i.test(f.name||'');
+const vExt=f=>/webm/i.test(f.type)||/\.webm$/i.test(f.name)?'webm':/quicktime/i.test(f.type)||/\.mov$/i.test(f.name)?'mov':'mp4';
+function videoThumb(file){return new Promise(ok=>{const v=document.createElement('video'),url=URL.createObjectURL(file);let done=false;
+  const fin=r=>{if(done)return;done=true;clearTimeout(t);URL.revokeObjectURL(url);ok(r)};const t=setTimeout(()=>fin({dur:v.duration||0}),8000);
+  v.muted=true;v.playsInline=true;v.preload='auto';v.src=url;
+  v.onloadedmetadata=()=>{try{v.currentTime=Math.min(1,(v.duration||2)/3)}catch(e){fin({dur:v.duration||0})}};
+  v.onseeked=()=>{const k=Math.min(1,480/Math.max(v.videoWidth,v.videoHeight)||1),c=document.createElement('canvas');c.width=Math.round(v.videoWidth*k);c.height=Math.round(v.videoHeight*k);
+    try{c.getContext('2d').drawImage(v,0,0,c.width,c.height);c.toBlob(b=>fin({b,w:v.videoWidth,h:v.videoHeight,dur:v.duration}),'image/jpeg',.72)}catch(e){fin({w:v.videoWidth,h:v.videoHeight,dur:v.duration})}};
+  v.onerror=()=>fin({})})}
+async function uploadVideo(api,f,say){
+  const MAXV=500*1024*1024;if(f.size>MAXV)throw new Error('Videoclipul are '+Math.round(f.size/1048576)+' MB, peste limita de 500 MB.');
+  const id=uid(),ext=vExt(f),th=await videoThumb(f),CH=8*1024*1024,n=Math.max(1,Math.ceil(f.size/CH));
+  if(th.b)await api.up(id,'thumb',th.b);
+  for(let i=0;i<n;i++){let tries=0;
+    for(;;){try{await api.chunk(id,i,n,ext,f.slice(i*CH,Math.min(f.size,(i+1)*CH)));break}
+      catch(e){if(++tries>=4||!(e instanceof TypeError))throw e;say('Internet slab, reîncerc…');await new Promise(r=>setTimeout(r,2500*tries))}}
+    say(Math.round((i+1)/n*100)+'%')}
+  store.put('photos',id,{kind:'video',ext,by:me||null,at:Date.now(),w:th.w||0,h:th.h||0,dur:Math.round(th.dur||0),size:f.size,thumb:!!th.b})}
+async function uploadPhotos(files){const api=store&&store.api,msg=$('#phMsg');if(!api)return;if(!api.online()){msg.textContent='Pozele și videoclipurile se pot încărca doar cu internet.';return}
+  let wl=null;try{wl=await navigator.wakeLock?.request('screen')}catch(e){}
+  const list=[...files],nv=list.filter(isVideo).length;let ok=0,bad=0,why='';
+  for(const [i,f] of list.entries()){const pre=(isVideo(f)?'Video':'Poza')+' '+(i+1)+' din '+list.length;msg.textContent=pre+'…';
+    try{if(isVideo(f))await uploadVideo(api,f,t=>msg.textContent=pre+': '+t);
+      else{const id=uid(),full=await shrink(f,1600,.82),th=await shrink(f,480,.7);await api.up(id,'full',full.b);await api.up(id,'thumb',th.b);store.put('photos',id,{by:me||null,at:Date.now(),w:full.w,h:full.h})}
+      ok++}catch(e){bad++;why=e&&e.message||'';console.log(e)}}
+  try{wl&&wl.release()}catch(e){}
+  msg.textContent=(ok===1?'1 fișier încărcat':ok+' fișiere încărcate')+(bad?'. '+(bad===1?'Unul nu s-a putut încărca':bad+' nu s-au putut încărca')+(why&&/MB/.test(why)?': '+why:'.'):'.')+(nv&&!bad?' Videoclipurile mari merg mai repede pe Wi-Fi.':'');$('#phFile').value=''}
 let setDirty=false,draftPeople=null,adminOk=true,adminReq=false;
 async function checkAdmin(){const r=store&&store.api?await store.api.admin():{required:false,ok:true};if(!r)return;adminReq=r.required;adminOk=r.ok;renderAdmin();return r}
 function renderAdmin(){$('#fAdmin').hidden=adminOk;$('#admOn').hidden=!(adminOk&&adminReq);$('#setFields').disabled=!adminOk;$('#addP').hidden=!adminOk}
@@ -708,7 +735,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)keepAwake(
 /* poze */
 $('#phFile').onchange=e=>{if(e.target.files.length)uploadPhotos(e.target.files)};
 $('#gal').onclick=e=>{const b=e.target.closest('[data-ph]');if(b)showLb(+b.dataset.ph)};
-const closeLb=()=>{$('#lb').hidden=true;lbI=-1;lbFrom&&lbFrom.focus&&lbFrom.focus()};
+const closeLb=()=>{const v=$('#lbVid');v.pause();v.removeAttribute('src');v.dataset.id='';v.load();$('#lb').hidden=true;lbI=-1;lbFrom&&lbFrom.focus&&lbFrom.focus()};
 $('#lbX').onclick=closeLb;$('#lbPrev').onclick=()=>showLb(lbI-1);$('#lbNext').onclick=()=>showLb(lbI+1);
 $('#lbDel').onclick=e=>{const b=e.currentTarget;if(b.textContent!=='Sigur ștergi?'){b.textContent='Sigur ștergi?';return}const p=phs()[lbI];if(p)store.api.delPhoto(p.id).then(()=>showLb(lbI)).catch(werr)};
 addEventListener('keydown',e=>{if($('#lb').hidden)return;if(e.key==='Escape'){closeLb()}else if(e.key==='ArrowLeft')showLb(lbI-1);else if(e.key==='ArrowRight')showLb(lbI+1)});
